@@ -1,0 +1,77 @@
+<script type="module" defer>
+  import Chatbot from "https://cdn.n8nchatui.com/v1/embed.js";
+  Chatbot.init({
+    "n8nChatUrl": "https://oleginoo2026.app.n8n.cloud/webhook/7693eb76-c3a4-4f84-9633-1cb9bf3fb3f0/chat",
+    "metadata": {}, // Include any custom data to send with each message to your n8n workflow
+    "theme": {
+      "button": {
+        "backgroundColor": "#f36539",
+        "right": 20,
+        "bottom": 20,
+        "size": 50,
+        "iconColor": "#ffffff",
+        "customIconSrc": "https://www.svgrepo.com/show/362552/chat-centered-dots-bold.svg",
+        "customIconSize": 60,
+        "customIconBorderRadius": 15,
+        "autoWindowOpen": {
+          "autoOpen": false,
+          "openDelay": 2
+        },
+        "borderRadius": "rounded",
+        "draggable": false
+      },
+      "tooltip": {
+        "showTooltip": true,
+        "tooltipMessage": "Ak máte otázky, opýtajte sa!",
+        "tooltipBackgroundColor": "#fff9f6",
+        "tooltipTextColor": "#400040",
+        "tooltipFontSize": 15,
+        "hideTooltipOnMobile": true
+      },
+      "allowProgrammaticMessage": false,
+      "chatWindow": {
+        "borderRadiusStyle": "rounded",
+        "avatarBorderRadius": 25,
+        "messageBorderRadius": 6,
+        "showTitle": true,
+        "title": "Chat asistent ",
+        "titleAvatarSrc": "https://www.svgrepo.com/show/362552/chat-centered-dots-bold.svg",
+        "avatarSize": 40,
+        "welcomeMessage": "Ahoj! Som tvoj digitálny trénerský asistent. 💪\nPomôžem ti s otázkami o tréningu, výžive alebo spolupráci s Michalom. Ako ti môžem pomôcť?",
+        "errorMessage": "Ups, niečo sa pokazilo. 🙁 Skús to prosím znova, alebo nás kontaktuj priamo na [email/kontakt].",
+        "backgroundColor": "#ffffff",
+        "height": 600,
+        "width": 400,
+        "fontSize": 16,
+        "starterPromptFontSize": 15,
+        "renderHTML": true,
+        "clearChatOnReload": false,
+        "showScrollbar": false,
+        "botMessage": {
+          "backgroundColor": "#f36539",
+          "textColor": "#fafafa",
+          "showAvatar": true,
+          "avatarSrc": "https://www.svgrepo.com/show/334455/bot.svg",
+          "showCopyToClipboardIcon": false
+        },
+        "userMessage": {
+          "backgroundColor": "#fff6f3",
+          "textColor": "#050505",
+          "showAvatar": true,
+          "avatarSrc": "https://www.svgrepo.com/show/532363/user-alt-1.svg"
+        },
+        "textInput": {
+          "placeholder": "Napíš svoju otázku...",
+          "backgroundColor": "#ffffff",
+          "textColor": "#1e1e1f",
+          "sendButtonColor": "#f36539",
+          "maxChars": 50,
+          "maxCharsWarningMessage": "Správa je príliš dlhá. Skráť ju prosím na maximum 500 znakov.",
+          "autoFocus": true,
+          "borderRadius": 31,
+          "sendButtonBorderRadius": 50
+        }
+      }
+    }
+    });
+  </script>
