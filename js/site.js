@@ -1,11 +1,16 @@
-/* Menu, mapa a objednávkový formulár. */
+/* Menu, mapa a formulár. */
 (() => {
-  const menu = document.querySelector('#menu'), nav = document.querySelector('#nav'), sub = document.querySelector('#sluzby-menu'), list = document.querySelector('#sluzby-zoznam');
-  const set = (b, v) => b.setAttribute('aria-expanded', v);
-  menu.addEventListener('click', () => { const v = menu.getAttribute('aria-expanded') !== 'true'; set(menu, v); nav.classList.toggle('open', v); });
-  sub.addEventListener('click', () => { const v = sub.getAttribute('aria-expanded') !== 'true'; set(sub, v); list.classList.toggle('open', v); });
-  document.addEventListener('click', e => { if (!e.target.closest('.sub')) { set(sub, false); list.classList.remove('open'); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { set(sub, false); list.classList.remove('open'); set(menu, false); nav.classList.remove('open'); } });
+  const menu = document.querySelector('#menu'), nav = document.querySelector('#nav');
+  const toggle = v => { menu.setAttribute('aria-expanded', v); menu.textContent = v ? 'Zavrieť' : 'Menu'; nav.classList.toggle('open', v); };
+  menu?.addEventListener('click', () => toggle(menu.getAttribute('aria-expanded') !== 'true'));
+  nav?.addEventListener('click', e => e.target.closest('a') && toggle(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { toggle(false); menu.focus(); } });
+
+  /* tlačidlá „Chcem ponuku“ predvyplnia správu */
+  document.querySelectorAll('[data-ponuka]').forEach(a => a.addEventListener('click', () => {
+    const t = document.querySelector('#sprava');
+    if (!t.value.trim() || t.value === t.dataset.auto) t.value = t.dataset.auto = `Dobrý deň, mám záujem o ${a.dataset.ponuka}.\nMnožstvo: \n`;
+  }));
 
   const map = document.querySelector('#nacitat-mapu');
   map?.addEventListener('click', () => {
@@ -22,7 +27,7 @@
     e.preventDefault();
     const out = form.querySelector('.odpoved'), btn = form.querySelector('button'), url = form.dataset.endpoint;
     const say = (t, ok) => { out.textContent = t; out.className = 'odpoved ' + (ok ? 'ok' : 'zle'); };
-    if (!url) return say('Formulár ešte nie je prepojený s e-mailom, preto sa správa neodoslala. Zavolajte nám, prosím, na číslo v pätičke.', false);
+    if (!url) return say('Formulár ešte nie je prepojený s e-mailom, preto sa správa neodoslala. Zavolajte nám, prosím.', false);
     btn.disabled = true; say('Odosielame…', true);
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });

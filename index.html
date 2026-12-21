@@ -2,143 +2,236 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio Stars – vyšívanie, sublimačná potlač a reklamné bannery Prešov</title>
-<meta name="description" content="Moderné reklamné služby pre vašu viditeľnosť: vyšívanie a nášivky, sublimačná potlač a tlač reklamných bannerov. OC Hypernova, Prešov.">
-<meta name="theme-color" content="#ff5000">
-<meta property="og:title" content="Studio Stars – vyšívanie, sublimačná potlač a reklamné bannery Prešov">
-<meta property="og:description" content="Moderné reklamné služby pre vašu viditeľnosť: vyšívanie a nášivky, sublimačná potlač a tlač reklamných bannerov. OC Hypernova, Prešov.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Stars Prešov: výšivka, sublimačná potlač, reklamné bannery</title>
+<meta name="description" content="Vyšívame a potláčame textil, vyrábame nášivky a tlačíme reklamné bannery v Prešove. Ponuku pošleme do 24 hodín v pracovných dňoch.">
+<meta property="og:title" content="Studio Stars Prešov">
+<meta property="og:description" content="Výšivka, nášivky, sublimačná potlač a reklamné bannery. Vložte fotku a pozrite sa, ako ju stroj vyrobí.">
 <meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sk_SK">
+<meta name="theme-color" content="#f39a66">
 <link rel="icon" href="img/ikona.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/big-shoulders-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#obsah">Preskočiť na obsah</a>
-<header class="orange">
-  <div class="in">
-    <a class="logo" href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M50 3l11.3 34.400h36.200L68.200 58.700l11.200 34.500L50 71.900 20.600 93.200l11.200-34.500L2.500 37.400h36.200z"/></svg>STUDIO STARS</a>
-    <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<a class="skok" href="#sluzby">Preskočiť na služby</a>
+
+<section class="uvod svet-sublimacia" id="domov" aria-label="Vyberte si stroj">
+  <header class="hlava">
+    <a class="znacka" href="#domov">STUDIO STARS</a>
+    <h1>Vyšívanie, potlač a tlač reklamných bannerov v Prešove</h1>
     <nav id="nav" aria-label="Hlavné menu">
       <ul>
-        <li><a href="index.html" aria-current="page">Domov</a></li>
-        <li class="sub">
-          <button id="sluzby-menu" type="button" aria-expanded="false" aria-controls="sluzby-zoznam">Služby</button>
-          <ul id="sluzby-zoznam">
-            <li><a href="vysivanie-a-nasivky.html">Vyšívanie a nášivky</a></li>
-            <li><a href="sublimacna-potlac.html">Sublimačná potlač</a></li>
-            <li><a href="tlac-reklamnych-bannerov.html">Tlač reklamných bannerov</a></li>
-          </ul>
-        </li>
-        <li><a href="kontakt.html">Kontakt</a></li>
+        <li><a href="#bannery">Bannery</a></li>
+        <li><a href="#sublimacia">Sublimácia</a></li>
+        <li><a href="#vysivanie">Výšivka</a></li>
+        <li><a href="#objednavka">Objednávka</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
       </ul>
     </nav>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </header>
+
+  <div class="scena">
+    <div class="napisy" aria-hidden="true"><span style="--fs:27.4vw">Bannery</span><span style="--fs:22.6vw">Sublimácia</span><span style="--fs:27.4vw">Výšivka</span></div>
+    <img src="img/cely-sublimacia.webp" alt="" width="1600" height="960">
+    <canvas aria-hidden="true"></canvas>
   </div>
-</header>
-<main id="obsah">
-<section class="demo" data-stroje="Printer Press Embroidery" data-teraz="Printer">
-  <div class="in">
-    <div class="uvod">
-      <h1>Moderné reklamné služby pre vašu viditeľnosť</h1>
+
+  <div class="ovladanie">
+    <div class="fotka">
+      <p id="stav" role="status">Vložte fotku a stroj ju hneď vyrobí.</p>
+      <input type="file" id="foto" accept="image/*">
+      <div><label class="tl" for="foto">Nahrať fotku</label><button class="odkaz" id="spustit" type="button">Skúsiť so vzorom</button></div>
     </div>
-    <div class="stage">
-      <canvas role="img" aria-label="Pohyblivý 3D model stroja, ktorý vyrába vloženú fotku. Potiahnutím ho otočíte."></canvas>
-      <img src="img/baner.webp" loading="lazy" alt="3D model stroja s hotovým výrobkom">
-    </div>
-    <div class="ovladanie">
-      <div class="stroje" role="group" aria-label="Čo chcete vyrobiť">
-        <button type="button" data-stroj="Printer" aria-pressed="true">Baner</button>
-        <button type="button" data-stroj="Press" aria-pressed="false">Tričko</button>
-        <button type="button" data-stroj="Embroidery" aria-pressed="false">Výšivka</button>
-      </div>
-      <input class="vh" type="file" id="foto" accept="image/*">
-      <label class="vlozit" for="foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v3a1.500 1.500 0 0 0 1.500 1.500h13A1.500 1.500 0 0 0 20 19v-3M12 15.500V4M7.500 8.500 12 4l4.500 4.500"/></svg>Vložte svoju fotku</label>
-      <div class="stav">
-        <div id="stav" role="status">Pripravujeme stroj</div>
-        <div class="cesta"><div id="priebeh"></div></div>
-        <div id="nite" role="img" aria-label="Farby nití vybrané podľa fotky" hidden></div>
-        <div class="dalsie"><button type="button" id="znova">Spustiť znova</button><button type="button" id="vzor" hidden>Vrátiť vzorový motív</button></div>
-      </div>
-    <p class="pozn">Fotka ostáva vo vašom zariadení, nikam sa neposiela. Stroj otočíte potiahnutím.</p>
-    </div>
+    <fieldset class="vyrobky"><legend>Na čo to dáme</legend><div></div></fieldset>
+  </div>
+
+  <div class="zostava" role="group" aria-label="Stroje">
+    <i id="priebeh"></i>
+    <button class="sip" type="button" data-smer="-1" aria-label="Predchádzajúci stroj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M21 12H4M11 4l-8 8 8 8"/></svg></button>
+    <div class="postava svet-bannery" data-stroj="bannery"><button class="volba" type="button"><img src="img/stroj-bannery.webp" alt="" width="560" height="400"><span><b>Bannery</b><small>tlačiareň</small></span></button><button class="vybrat" type="button">Vybrať<span class="skryte"> bannery</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v17M4 13l8 8 8-8"/></svg></button></div>
+    <div class="postava svet-sublimacia on" data-stroj="sublimacia"><button class="volba" type="button"><img src="img/stroj-sublimacia.webp" alt="" width="560" height="400"><span><b>Sublimácia</b><small>hot press</small></span></button><button class="vybrat" type="button">Vybrať<span class="skryte"> sublimáciu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v17M4 13l8 8 8-8"/></svg></button></div>
+    <div class="postava svet-vysivanie" data-stroj="vysivanie"><button class="volba" type="button"><img src="img/stroj-vysivanie.webp" alt="" width="560" height="400"><span><b>Výšivka</b><small>vyšívací stroj</small></span></button><button class="vybrat" type="button">Vybrať<span class="skryte"> výšivku</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 3v17M4 13l8 8 8-8"/></svg></button></div>
+    <button class="sip" type="button" data-smer="1" aria-label="Ďalší stroj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 12h17M13 4l8 8-8 8"/></svg></button>
   </div>
 </section>
 
-<section class="band">
-  <div class="in vyrobky">
-    <a href="vysivanie-a-nasivky.html"><img src="img/tricko.webp" width="1200" height="1200" alt="Oranžové tričko s potlačou VAŠE LOGO"><span>Vyšívanie a potlač na textil</span></a>
-    <a href="sublimacna-potlac.html"><img src="img/hrncek.webp" width="1000" height="1000" alt="Biely hrnček s oranžovým uškom a potlačou LOGO"><span>Potlač na predmety</span></a>
-    <a href="vysivanie-a-nasivky.html"><img src="img/nasivka.webp" width="1000" height="1000" alt="Vyšitá nášivka s hviezdou a nápisom LOGO"><span>Nášivky</span></a>
-  </div>
-</section>
+<main id="sluzby">
 
-<section class="band orange" id="sluzby">
-  <div class="in">
-    <div class="nadpis">
-      <h2>Naše služby</h2>
-    <p>Ponúkame profesionálne služby a každý projekt realizujeme s dôrazom na kvalitu, rýchlosť a individuálny prístup. Objavte riešenia na mieru pre vašu firmu, tím alebo značku.</p>
+<section class="sekcia svet-bannery" id="bannery" aria-labelledby="n-bannery">
+  <button class="pruh" type="button" aria-expanded="true"><h2 id="n-bannery">Bannery</h2><span class="znak"></span></button>
+
+  <div class="zahyb"><div class="dva">
+    <div>
+      <p class="veta">Tlačíme na odolné PVC. Banner znesie dážď aj slnko a farby na ňom ostanú živé.</p>
+      <p>Zviditeľní značku, produkt alebo podujatie, v interiéri aj vonku.</p>
     </div>
-    <div class="rad">
-      <a href="vysivanie-a-nasivky.html">
-        <img src="img/vysivka.webp" width="1300" height="1100" loading="lazy" alt="Vyšívací stroj s hotovou výšivkou v ráme">
-        <h3>Vyšívanie a výroba nášiviek</h3>
-        <p>Oživte svoj textil originálnou výšivkou a kvalitnými nášivkami. Ideálne na firemné oblečenie, branding aj jedinečné dizajny s dlhou životnosťou.</p>
-        <span class="viac">Viac o službe</span>
-      </a>
-      <a href="sublimacna-potlac.html">
-        <img src="img/lis.webp" width="1300" height="1100" loading="lazy" alt="Tepelný lis s potlačeným tričkom">
-        <h3>Sublimačná potlač</h3>
-        <p>Preneste svoje nápady na textil vďaka žiarivej a trvácnej sublimačnej potlači. Perfektné pre tričká aj reklamné predmety.</p>
-        <span class="viac">Viac o službe</span>
-      </a>
-      <a href="tlac-reklamnych-bannerov.html">
-        <img src="img/baner.webp" width="1500" height="1000" loading="lazy" alt="Veľkoformátová tlačiareň s vytlačeným banerom">
-        <h3>Tlač reklamných banerov</h3>
-        <p>Zviditeľnite svoju značku profesionálnou tlačou reklamných banerov. Odolné materiály a sýte farby zabezpečia, že si vás všimnú v interiéri aj exteriéri.</p>
-        <span class="viac">Viac o službe</span>
-      </a>
+    <div class="obr"><img style="object-fit:contain;object-position:50% 100%" src="img/banner.webp" alt="Vytlačený banner s kovovými očkami zavesený v ráme" width="1300" height="966" loading="lazy"></div>
+  </div></div>
+
+  <div class="zahyb"><div>
+    <dl class="fakty">
+      <div><dt>Výdrž</dt><dd>PVC odoláva náročnému počasiu a slúži dlho.</dd></div>
+      <div><dt>Farby</dt><dd>Živé odtiene a vysoké rozlíšenie aj na veľkej ploche.</dd></div>
+      <div><dt>Rozmery</dt><dd>Vyberiete si z množstva rozmerov a materiálov.</dd></div>
+      <div><dt>Grafika</dt><dd>Motív upravíme individuálne podľa vás.</dd></div>
+      <div><dt>Montáž</dt><dd>Inštalácia je jednoduchá.</dd></div>
+      <div><dt>Termín</dt><dd>Vyrábame rýchlo.</dd></div>
+    </dl>
+    <a class="tl" href="#kontakt" data-ponuka="tlač bannera">Chcem ponuku na banner</a>
+  </div></div>
+
+  <div class="zahyb"><div>
+    <h3>Štyri materiály, každý na iné miesto</h3>
+    <ul class="materialy">
+      <li><img src="img/matna.webp" alt="Matný povrch bez odleskov" width="900" height="900" loading="lazy"><div><h4>Matná fólia</h4><p>Tlmí odlesky a odtlačky prstov na nej takmer nevidno. Povrch ostáva čistý, hladký a dobre čitateľný. Hodí sa tam, kde má reklama pôsobiť decentne.</p></div></li>
+      <li><img src="img/leskla.webp" alt="Lesklý povrch s odrazom svetla" width="900" height="900" loading="lazy"><div><h4>Lesklá fólia</h4><p>Vysoký lesk zvýrazní farby. Odoláva UV žiareniu a je farebne stála. Vzduchové kanáliky vypustia vzduch, takže sa lepí nasucho a bez bublín aj na zakrivené plochy. Vhodná na polep vozidiel a dekorácie.</p></div></li>
+      <li><img src="img/blockout.webp" alt="Odhrnutý banner s inou grafikou na druhej strane" width="900" height="900" loading="lazy"><div><h4>Blockout, obojstranný</h4><p>Nepriehľadná medzivrstva zabráni presvitaniu, preto má každá strana vlastnú grafiku. Odoláva UV žiareniu, vode aj plesniam.</p></div></li>
+      <li><img src="img/mesh.webp" alt="Dierkovaný banner zblízka" width="900" height="900" loading="lazy"><div><h4>Mesh, dierkovaný</h4><p>PVC s malými otvormi. Vzduch cez ne prejde, takže sa vietor do bannera neoprie takou silou. Voľba na veterné miesta v exteriéri.</p></div></li>
+    </ul>
+  </div></div>
+</section>
+
+<section class="sekcia svet-sublimacia" id="sublimacia" aria-labelledby="n-sublimacia">
+  <button class="pruh" type="button" aria-expanded="true"><h2 id="n-sublimacia">Sublimácia</h2><span class="znak"></span></button>
+
+  <div class="zahyb"><div class="dva">
+    <p class="veta">Atrament sa teplom zmení na plyn a prenikne priamo do vlákna.</p>
+    <p class="veta">Motív potom nie je nalepený na povrchu. Je súčasťou materiálu.</p>
+  </div></div>
+
+  <div class="zahyb"><div>
+    <ol class="film">
+      <li><img src="img/lis-1.webp" alt="Fólia s motívom sa blíži k tričku na platni" width="900" height="846" loading="lazy"><p>Fólia s motívom ľahne na látku.</p></li>
+      <li><img src="img/lis-2.webp" alt="Zatvorený lis" width="900" height="846" loading="lazy"><p>Lis ju pritlačí a zohreje.</p></li>
+      <li><img src="img/lis-3.webp" alt="Hotové potlačené tričko" width="900" height="846" loading="lazy"><p>Farba ostane vo vlákne.</p></li>
+    </ol>
+  </div></div>
+
+  <div class="zahyb"><div>
+    <dl class="fakty">
+      <div><dt>Farby</dt><dd>Živé a sýte, vo výnimočnej kvalite.</dd></div>
+      <div><dt>Výdrž</dt><dd>Potlač je trvácna, lebo je priamo v materiáli.</dd></div>
+      <div><dt>Motív</dt><dd>Dizajn nemá obmedzenia, potlačíme aj fotku.</dd></div>
+      <div><dt>Termín</dt><dd>Vyrábame rýchlo.</dd></div>
+    </dl>
+    <a class="tl" href="#kontakt" data-ponuka="sublimačnú potlač">Chcem ponuku na potlač</a>
+  </div></div>
+
+  <div class="zahyb"><div class="dva">
+    <div>
+      <h3>Potlačíme textil</h3>
+      <ul class="zoznam"><li>Firemné oblečenie</li><li>Pracovné odevy</li><li>Športové dresy a funkčné oblečenie</li><li>Tričká a mikiny</li><li>Textilné doplnky</li></ul>
     </div>
-  </div>
+    <div>
+      <h3>Aj predmety</h3>
+      <ul class="zoznam"><li>Hrnčeky a poháre</li><li>Fľaše</li><li>Zápisníky</li><li>Perá</li><li>A mnohé ďalšie</li></ul>
+    </div>
+  </div></div>
 </section>
 
-<section class="band">
-  <div class="in onas">
-    <h2>O nás</h2>
-    <p class="prvy">Sme tím, ktorý nadväzuje na dlhoročnú tradíciu kvalitných služieb v oblasti sublimačnej potlače, tlače reklamných banerov, vyšívania a výroby nášiviek. V roku 2025 sme podnik prevzali, premenovali a prinášame mu novú energiu, moderný prístup a ešte väčší dôraz na spokojnosť zákazníkov.</p>
-    <p>Naše služby staviame na osvedčených postupoch, kvalitných materiáloch a osobnom prístupe ku každému klientovi. Či ste naším dlhoročným zákazníkom, alebo nás objavujete prvýkrát, môžete sa spoľahnúť na férovosť, precíznosť a rýchlu komunikáciu.</p>
-    <p>Tešíme sa na spoluprácu a veríme, že s nami budete spokojní!</p>
-  </div>
+<section class="sekcia svet-vysivanie" id="vysivanie" aria-labelledby="n-vysivanie">
+  <button class="pruh" type="button" aria-expanded="true"><h2 id="n-vysivanie">Výšivka</h2><span class="znak"></span></button>
+
+  <div class="zahyb"><div class="dva">
+    <div>
+      <p class="veta">Motív šijeme niťou priamo do látky. Znesie časté pranie aj každodenné nosenie.</p>
+      <p>Výšivka pôsobí elegantne a reprezentatívne. Preto sa hodí na firemné oblečenie, športové dresy aj reklamný textil.</p>
+    </div>
+    <div class="obr"><img src="img/steh.webp" alt="Detail výšivky, vidno jednotlivé stehy" width="1300" height="980" loading="lazy"></div>
+  </div></div>
+
+  <div class="zahyb"><div class="dva">
+    <h3>Výšivka na textil</h3>
+    <dl class="fakty jeden">
+      <div><dt>Vzhľad</dt><dd>Luxusný a profesionálny.</dd></div>
+      <div><dt>Výdrž</dt><dd>Vysoká odolnosť voči praniu a opotrebeniu.</dd></div>
+      <div><dt>Množstvo</dt><dd>Vyšívame už od malého počtu kusov.</dd></div>
+      <div><dt>Nite</dt><dd>Široký výber farieb.</dd></div>
+      <div><dt>Motív</dt><dd>Najlepšie vyniknú logá a menovky.</dd></div>
+    </dl>
+    <div>
+      <ul class="zoznam"><li>Firemné oblečenie</li><li>Pracovné odevy</li><li>Ruksaky</li><li>Šiltovky</li></ul>
+      <a class="tl" href="#kontakt" data-ponuka="výšivku na textil">Chcem ponuku na výšivku</a>
+    </div>
+  </div></div>
+
+  <div class="zahyb"><div class="dva">
+    <div>
+      <h3>Nášivky</h3>
+      <p class="veta">Samostatný vyšitý znak. Našijete ho alebo nažehlíte na odev, tašku či doplnok.</p>
+      <dl class="fakty jeden" style="margin-top:1.6em">
+        <div><dt>Tvar</dt><dd>Vlastný tvar aj veľkosť.</dd></div>
+        <div><dt>Výdrž</dt><dd>Trvácne a odolné.</dd></div>
+        <div><dt>Množstvo</dt><dd>Už od malého počtu kusov.</dd></div>
+        <div><dt>Pre koho</dt><dd>Kluby, tímy a firmy. Uniformy, šport, móda aj reklama.</dd></div>
+        <div><dt>Kam</dt><dd>Na oblečenie, uniformy, tašky a batohy.</dd></div>
+      </dl>
+      <a class="tl" href="#kontakt" data-ponuka="výrobu nášiviek">Chcem ponuku na nášivky</a>
+    </div>
+    <div class="obr cely"><img src="img/nasivky.webp" alt="Tri vyšité nášivky: kruhová, trojuholníková a menovka" width="1100" height="1100" loading="lazy"></div>
+  </div></div>
 </section>
 
-<section class="band orange" id="objednavka">
-  <div class="vinyl">
-    <div class="ocka" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <h2>Objednávka</h2>
-    <form id="objednavka-form" data-endpoint="">
-      <div><label class="pole" for="meno">Meno</label><input id="meno" name="meno" autocomplete="given-name" placeholder="Vaše meno"></div>
-      <div><label class="pole" for="priezvisko">Priezvisko</label><input id="priezvisko" name="priezvisko" autocomplete="family-name" placeholder="Vaše priezvisko"></div>
-      <div class="cele"><label class="pole" for="email">Email*</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="Vaša emailová adresa"></div>
-      <div class="cele"><label class="pole" for="sprava">Správa*</label><textarea id="sprava" name="sprava" required placeholder="Opíšte vašu požiadavku"></textarea></div>
-      <div class="cele"><button class="tlacidlo" type="submit">Vyžiadať ponuku</button></div>
-    <p class="odpoved cele" role="status"></p>
-    </form>
+<section class="postup" id="objednavka">
+  <h2>Od správy po hotový kus</h2>
+  <ol>
+    <li><b>1</b><h3>Pošlite nám predstavu</h3><p>Stačí grafika, produkt a množstvo. Najlepšie sa nám pracuje s vektorom (AI, EPS, PDF) alebo s obrázkom vo vysokom rozlíšení.</p></li>
+    <li><b>2</b><h3>Dostanete ponuku</h3><p>Cenovú kalkuláciu aj vizualizáciu pošleme e-mailom do 24 hodín v pracovných dňoch.</p></li>
+    <li><b>3</b><h3>Vyrobíme to</h3><p>Začíname po vašom potvrdení a úhrade zálohy. Každý kus prejde kontrolou kvality.</p></li>
+    <li><b>4</b><h3>Prevezmete si hotové</h3><p>Osobne u nás. Zvyšok zaplatíte pri prevzatí alebo vopred, podľa dohody.</p></li>
+  </ol>
+</section>
+
+<section class="onas" id="o-nas">
+  <div class="text">
+    <h2>Nové meno, dlhoročná tradícia</h2>
+    <p class="veta">V roku 2025 sme podnik prevzali a premenovali na Studio Stars.</p>
+    <p>Nadväzujeme na dlhoročnú tradíciu v sublimačnej potlači, tlači bannerov, vyšívaní a výrobe nášiviek. Osvedčené postupy a kvalitné materiály ostali. Pridali sme novú energiu a moderný prístup.</p>
+    <p>Ku každému klientovi pristupujeme osobne. Či ste u nás prvýkrát, alebo sa k nám vraciate, spoľahnite sa na férovosť, precíznosť a rýchlu komunikáciu. Tešíme sa na spoluprácu.</p>
   </div>
+  <img src="img/hrncek.webp" alt="Potlačený hrnček" width="1000" height="1000" loading="lazy">
 </section>
 </main>
-<footer>
-  <div class="in pata">
-    <div><h2>Pracovné hodiny</h2><p>Pondelok - Piatok 8:00 - 18:00<br>Sobota - Nedeľa 8:00 - 16:00</p></div>
-    <div><h2>Adresa</h2><address>OC HYPERNOVA, Vihorlatská 1/A,<br>Sekčov, 080 01 Prešov</address><a href="https://www.google.com/maps/search/?api=1&amp;query=48.999639%2C21.270639" target="_blank" rel="noopener">Otvoriť v mapách</a></div>
-    <div><h2>Kontakt</h2><p><a href="tel:1234567890">123-456-7890</a><br><a href="ochrana-osobnych-udajov.html">Ochrana osobných údajov</a></p></div>
+
+<section class="kontakt" id="kontakt">
+  <h2>Napíšte nám, čo potrebujete</h2>
+  <div class="mriezka">
+    <form id="objednavka-form" data-endpoint="" novalidate>
+      <label>Meno<input name="meno" autocomplete="given-name"></label>
+      <label>Priezvisko<input name="priezvisko" autocomplete="family-name"></label>
+      <label class="cele">Email (povinné)<input type="email" name="email" autocomplete="email" required></label>
+      <label class="cele">Správa (povinné)<textarea name="sprava" id="sprava" required></textarea></label>
+      <div class="cele"><button class="tl" type="submit">Vyžiadať ponuku</button></div>
+      <p class="odpoved cele" role="status"></p>
+    </form>
+    <div class="udaje">
+      <dl>
+        <div><dt>Telefón</dt><dd><a class="tel" href="tel:1234567890">123-456-7890</a></dd></div>
+        <div><dt>Adresa</dt><dd>OC HYPERNOVA, Vihorlatská 1/A<br>Sekčov, 080 01 Prešov</dd></div>
+        <div><dt>Otvorené</dt><dd>Pondelok – piatok 8:00 – 18:00<br>Sobota – nedeľa 8:00 – 16:00</dd></div>
+      </dl>
+      <div class="mapa">
+        <button class="tl" id="nacitat-mapu" type="button">Zobraziť mapu</button>
+        <p>Mapa sa načíta z OpenStreetMap. <a href="https://www.google.com/maps/search/?api=1&amp;query=48.999639,21.270639" rel="noopener">Otvoriť v Google Mapách</a></p>
+      </div>
+    </div>
   </div>
-  <svg class="napis" viewBox="0 0 1000 118" role="img" aria-label="Studio Stars"><text x="500" y="112" text-anchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" font-family="'Archivo Wide','Arial Black',sans-serif" font-weight="800" font-size="130">STUDIO STARS</text></svg>
-</footer>
-<script src="vendor/three.min.js"></script>
-<script src="js/stage.js"></script>
-<script src="js/printer.js"></script>
-<script src="js/press.js"></script>
-<script src="js/embroidery.js"></script>
-<script src="js/demo.js"></script>
-<script src="js/site.js"></script>
+</section>
+
+<footer><span>Studio Stars, Prešov</span><a href="ochrana-osobnych-udajov.html">Ochrana osobných údajov</a></footer>
+
+<script src="vendor/three.min.js" defer></script>
+<script src="js/stage.js" defer></script>
+<script src="js/textile.js" defer></script>
+<script src="js/printer.js" defer></script>
+<script src="js/press.js" defer></script>
+<script src="js/embroidery.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/site.js" defer></script>
 </body>
 </html>

@@ -2,105 +2,96 @@
 <html lang="sk"><head><meta charset="utf-8"><title>Rendery pre web</title>
 <!-- Pomocná stránka: z 3D modelov vyrobí statické obrázky do priečinka img/. Na webe sa nepoužíva. -->
 <link rel="stylesheet" href="../css/style.css"></head>
-<body><div id="h" style="width:800px;height:800px"><canvas id="cv" style="width:100%;height:100%"></canvas></div>
-<script src="../vendor/three.min.js"></script><script src="../js/stage.js"></script><script src="../js/printer.js"></script><script src="../js/press.js"></script><script src="../js/embroidery.js"></script>
+<body><div id="h" style="position:fixed;left:0;top:0;width:800px;height:800px"><canvas id="cv" style="position:absolute;width:100%;height:100%"></canvas></div>
+<script src="../vendor/three.min.js"></script><script src="../js/stage.js"></script><script src="../js/textile.js"></script><script src="../js/printer.js"></script><script src="../js/press.js"></script><script src="../js/embroidery.js"></script>
 <script>
 (async () => {
-  const T = THREE, { mat, put, cyl, box, canvas, texture, starPath, Stage } = SS;
-  await Promise.all(['800 40px "Archivo Wide"', '600 40px Archivo'].map(f => document.fonts.load(f, 'AŠ')));
-  const host = document.getElementById('h'), cv = document.getElementById('cv');
-  const stage = new Stage(host, cv);
-  const thing = (view, footprint = [.01, .01]) => ({ group: new T.Group(), footprint, playing: false, view: () => view });
-
-  const logo = (text, star, ink, w = 1200, h = 900) => {
-    const c = canvas(w, h), g = c.getContext('2d');
-    g.fillStyle = star; starPath(g, w / 2, h * .4, h * .39); g.fill();
-    g.fillStyle = ink; g.textAlign = 'center'; g.font = `800 ${h * .21}px "Archivo Wide"`; g.fillText(text, w / 2, h * .95, w);
-    return c;
-  };
+  const T = THREE, { mat, paint, put, box, canvas, texture, live, THEMES } = SS;
+  await Promise.all(['800 40px Nadpis', '600 40px Text'].map(f => document.fonts.load(f, 'AŠ')));
+  const host = document.getElementById('h'), cv = document.getElementById('cv'), stage = new SS.Stage(host, cv, false);
+  const KIND = { bannery: 'Printer', sublimacia: 'Press', vysivanie: 'Embroidery' };
+  const thing = (theme, view) => ({ theme: THEMES[theme], group: new T.Group(), layout() {}, view: () => view });
+  const set = (k, pi = 0) => { const m = new SS[KIND[k]](THEMES[k]); m.pick(pi); m.setImage(k === 'bannery' ? SS.sampleArt(1200, 900) : SS.sampleArt()); m.idle(); return m; };
+  const at = (k, t, view, pi = 0) => { const m = set(k, pi); m.seek(Math.min(t, m.duration)); if (view) m.view = () => view; return m; };
+  const alone = (k, view) => { const m = set(k), v = m.product.group; m.foil.group.visible = false; v.visible = false; if (m.riser) m.riser.visible = false; m.eyes?.forEach(e => { e.visible = false; }); if (m.blank) m.blank.visible = false; m.view = () => view; return m; };
 
   const shots = {
-    async tricko() {
-      const m = thing({ az: -.32, el: .1, w: 1.0, h: 1.0, at: [0, 0, 0] }), s = new SS.Shirt();
-      s.paint(logo('VAŠE LOGO', '#ffffff', '#ffffff'), 1, '#ff4a00');
-      s.back.material.color.set(0xd93d00); s.collars.forEach(c => c.material.color.set(0xff4a00));
-      s.drape(0); m.group.add(s.group); m.product = true; return m;
+    'stroj-bannery': () => alone('bannery', { el: .13, w: 2.35, h: 1.6, at: [0, .66, 0] }),
+    'stroj-sublimacia': () => alone('sublimacia', { el: .16, w: 1.9, h: 1.5, at: [.02, .66, 0] }),
+    'stroj-vysivanie': () => alone('vysivanie', { el: .16, w: 2.2, h: 1.75, at: [0, .74, 0] }),
+    'cely-bannery': () => at('bannery', 1e9), 'cely-sublimacia': () => at('sublimacia', 1e9), 'cely-vysivanie': () => at('vysivanie', 1e9),
+    'lis-1': () => at('sublimacia', 2.75, { el: .42, w: 1.5, h: 1.5, at: [-.1, .72, .1], az: -.1 }),
+    'lis-2': () => at('sublimacia', 6.2, { el: .3, w: 1.5, h: 1.5, at: [0, .62, .05], az: .05 }),
+    'lis-3': () => at('sublimacia', 1e9, { el: .06, w: 1.45, h: 1.45, at: [.86, .98, .6], az: -.12 }),
+    'banner': () => { const m = at('bannery', 1e9, { el: .07, w: 1.6, h: 1.5, at: [1.55, .76, 0], az: -.16 }); m.b.children.forEach(o => { if (o !== m.media) o.visible = false; }); m.group.children.forEach(o => { if (o !== m.b && o !== m.product.group && !m.eyes.includes(o)) o.visible = false; }); return m; },
+    'tlac': () => at('bannery', 10.2, { el: .42, w: 1.7, h: 1.3, at: [-.25, .82, .2], az: -.42 }),
+    'og': () => at('sublimacia', 1e9, { el: .1, w: 3.6, h: 1.9, at: [.06, .92, 0] }),
+    async steh() {
+      const m = thing('vysivanie', { el: .7, w: .62, h: .47, at: [.02, .0, .06], az: .3 });
+      const c = canvas(SS.stitch.S * 3, SS.stitch.S * 3), g = c.getContext('2d'); g.scale(3, 3); SS.stitch.drawAll(g, SS.stitch.plan(SS.sampleArt()));
+      const geo = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), o = put(geo, new T.MeshPhysicalMaterial({ map: texture(c), alphaTest: .3, transparent: true, roughness: .7, specularIntensity: .2, color: 0xc9c6cf }), 0, .002, 0, m.group); o.rotation.y = SS.AZ - .5;
+      box(3, .02, 3, paint(0xfffaf5, .95), 0, -.012, 0, m.group, .001); m.nofloor = true; return m;
+    },
+    async nasivky() {
+      const m = thing('vysivanie', { el: 1.2, w: 1.34, h: 1.34, at: [.02, 0, .06] });
+      const make = (img, x, z, r, s, y) => {
+        const c = canvas(SS.stitch.S, SS.stitch.S); SS.stitch.drawAll(c.getContext('2d'), SS.stitch.plan(img));
+        const geo = new T.PlaneGeometry(1, 1, 30, 30).rotateX(-Math.PI / 2), p = geo.attributes.position, map = texture(c), g = new T.Group();
+        for (let i = 0; i < p.count; i++) p.setY(i, .016 * Math.sin((p.getX(i) + .5) * 3) + .01 * Math.sin(p.getZ(i) * 5 + x * 9)); geo.computeVertexNormals();
+        for (let k = 0; k < 6; k++) put(geo, new T.MeshPhysicalMaterial({ map, alphaTest: .5, roughness: .75, specularIntensity: .2, color: k === 5 ? 0xd6d3da : 0x9a94a6 }), 0, k * .0026, 0, g);
+        g.position.copy(SS.at(x, y, z)); g.rotation.y = SS.AZ + r; g.scale.setScalar(s); m.group.add(g);
+      };
+      const round = canvas(1000, 1000), a = round.getContext('2d'); a.beginPath(); a.arc(500, 500, 490, 0, 7); a.fillStyle = '#ee6b2f'; a.fill(); a.beginPath(); a.arc(500, 500, 445, 0, 7); a.fillStyle = '#fff6ef'; a.fill(); a.beginPath(); a.arc(500, 500, 405, 0, 7); a.clip(); a.drawImage(SS.sampleArt(1000, 1000), 70, 70, 860, 860);
+      const tag = canvas(1200, 420), b = tag.getContext('2d'); b.fillStyle = '#f0743a'; b.fillRect(14, 14, 1172, 392); b.fillStyle = '#fff6ef'; b.fillRect(44, 44, 1112, 332); b.fillStyle = '#24389c'; b.font = '800 270px Nadpis'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText('VAŠE MENO', 600, 222, 1040);
+      const tri = canvas(1000, 900), d = tri.getContext('2d'), P = (k, f) => { d.beginPath(); [[500, 40], [960, 860], [40, 860]].forEach(([x, y]) => d.lineTo(500 + (x - 500) * k, 590 + (y - 590) * k)); d.closePath(); d.fillStyle = f; d.fill(); }; P(1, '#24389c'); P(.8, '#f6b98f'); P(.62, '#ee6b2f'); P(.3, '#fff6ef');
+      make(round, -.3, -.2, .16, .74, .012); make(tri, .36, -.26, -.2, .6, .02); make(tag, .12, .4, .1, .82, .034); return m;
     },
     async hrncek() {
-      const m = thing({ az: .12, el: .26, w: 1.5, h: 1.5, at: [.1, .5, 0] }), W = mat(0xffffff, .16), O = SS.orange(0xff4a00, .35, .5);
-      const pts = [[0, .02], [.36, .02], [.4, .05], [.41, .1], [.41, 1.0], [.4, 1.015], [.385, 1.0]].map(p => new T.Vector2(...p));
-      put(new T.LatheGeometry(pts, 96), W, 0, 0, 0, m.group);
-      const inn = put(new T.LatheGeometry([[.385, 1.0], [.38, .12], [.33, .07], [0, .07]].map(p => new T.Vector2(...p)), 96), O, 0, 0, 0, m.group); inn.material.side = T.DoubleSide;
-      SS.tube([[.38, .84, 0], [.55, .87, 0], [.68, .72, 0], [.69, .5, 0], [.6, .3, 0], [.38, .25, 0]], .046, O, m.group, 80);
-      const a = 1.9, g = new T.CylinderGeometry(.4115, .4115, .66, 64, 1, true, -a / 2 - .12, a);
-      const c = canvas(1500, 1270), x = c.getContext('2d'); x.drawImage(logo('LOGO', '#ff4a00', '#16110e'), 150, 160, 1200, 900);
-      const p = put(g, new T.MeshStandardMaterial({ map: texture(c), transparent: true, roughness: .18 }), 0, .53, 0, m.group); p.castShadow = false;
-      m.product = true; return m;
+      const m = thing('sublimacia', { az: .1, el: .24, w: 1.7, h: 1.7, at: [.12, .5, 0] }), W = paint(0xfffaf5, .16, { clearcoat: .6 }), O = paint(0x202f80, .3, { clearcoat: .5 });
+      const g = new T.Group(); g.rotation.y = SS.AZ; m.group.add(g);
+      put(new T.LatheGeometry([[0, .0], [.37, .0], [.395, .02], [.41, .06], [.41, 1.0], [.4, 1.012], [.385, 1.0]].map(p => new T.Vector2(...p)), 96), W, 0, 0, 0, g);
+      put(new T.LatheGeometry([[.385, 1.0], [.38, .12], [.33, .07], [0, .07]].map(p => new T.Vector2(...p)), 96), O, 0, 0, 0, g).material.side = T.DoubleSide;
+      SS.tube([[.38, .84, 0], [.55, .87, 0], [.68, .72, 0], [.69, .5, 0], [.6, .3, 0], [.38, .25, 0]], .046, O, g, 80);
+      const a = 2.5, p = put(new T.CylinderGeometry(.4125, .4125, .8, 90, 1, true, -a / 2 - .15, a), paint(0xffffff, .18, { map: texture(SS.sampleArt(1540, 1200)), clearcoat: .6 }), 0, .51, 0, g); p.castShadow = false;
+      return m;
     },
-    async nasivka() {
-      const m = thing({ az: -.24, el: .1, w: 1.12, h: 1.12, at: [0, 0, 0] });
-      const src = canvas(1000, 1000), g = src.getContext('2d');
-      g.fillStyle = '#231a16'; g.fillRect(0, 0, 1000, 1000);
-      g.fillStyle = '#ff4a00'; starPath(g, 500, 430, 360); g.fill(); g.fillStyle = '#fff'; starPath(g, 500, 430, 190); g.fill();
-      g.textAlign = 'center'; g.font = '800 215px "Archivo Wide"'; g.fillText('LOGO', 500, 925, 900);
-      const c = canvas(SS.stitch.S, SS.stitch.S); SS.stitch.drawAll(c.getContext('2d'), SS.stitch.plan(src));
-      const map = texture(c), geo = new T.PlaneGeometry(1, 1, 40, 40), p = geo.attributes.position;
-      for (let i = 0; i < p.count; i++) p.setZ(i, .05 * Math.sin((p.getX(i) + .5) * 2.6) + .02 * Math.sin(p.getY(i) * 5));
-      geo.computeVertexNormals();
-      for (let k = 0; k < 7; k++) put(geo, new T.MeshStandardMaterial({ map, alphaTest: .5, roughness: .7, color: k === 6 ? 0xffffff : 0xb8b0aa }), 0, 0, -.018 + k * .003, m.group);
-      m.group.rotation.z = -.1; m.product = true; return m;
-    },
-    async baner() { return stroj('Printer', { az: .42, el: .22, w: 3.5, h: 2.1, at: [0, .82, .05] }); },
-    async og() { return stroj('Printer', { az: .34, el: .2, w: 3.0, h: 1.72, at: [0, .7, .05] }); },
-    async lis() { return stroj('Press', { az: .42, el: .22, w: 2.7, h: 2.2, at: [-.02, .74, .2] }); },
-    async vysivka() { return stroj('Embroidery', { az: .42, el: .22, w: 3.0, h: 2.5, at: [-.02, 1.05, .1] }); },
-    async matna() { return folia('matna'); }, async leskla() { return folia('leskla'); }, async blockout() { return folia('blockout'); }, async mesh() { return folia('mesh'); },
+    matna: () => folia('matna'), leskla: () => folia('leskla'), blockout: () => folia('blockout'), mesh: () => folia('mesh'),
   };
-  const stroj = (k, view) => { const m = new SS[k](); m.setImage(SS.sampleArt()); m.finish(); m.view = () => view; return m; };
 
-  /* šikmé svetelné okná, ktoré sa odrážajú v lesklej fólii */
+  /* svetelné okná, ktoré sa odrážajú v lesklej fólii */
   const softbox = () => {
     const s = new T.Scene(), g = new T.PlaneGeometry(1, 1);
-    [[-1.7, .3, .5, 5], [-.75, .3, .16, 5], [2.4, .2, .9, 5]].forEach(([x, y, w, h]) => {
-      const o = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(5, 5, 5), side: T.DoubleSide })); o.scale.set(w, h, 1); o.position.set(x, y, 4); o.rotation.z = -.35; s.add(o);
-    });
-    const pm = new T.PMREMGenerator(stage.renderer); return pm.fromScene(s, .002).texture;
+    [[-1.7, .3, .5, 5], [-.75, .3, .16, 5], [2.4, .2, .9, 5]].forEach(([x, y, w, h]) => { const o = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(5, 5, 5), side: T.DoubleSide })); o.scale.set(w, h, 1); o.position.set(x, y, 4); o.rotation.z = -.35; s.add(o); });
+    return new T.PMREMGenerator(stage.renderer).fromScene(s, .002).texture;
   };
-  /* zavesený baner s očkami, pre každý materiál iný povrch */
+  /* roh zaveseného materiálu zblízka, aby bol vidieť jeho povrch */
   const folia = kind => {
-    const az = { matna: -.2, leskla: -.2, blockout: .0, mesh: -.2 }[kind];
-    const m = thing({ az, el: .06, w: 1.32, h: 1.2, at: [0, .02, 0] }), W = 1.12, H = .86, N = 60;
-    const art = canvas(1344, 1032), g = art.getContext('2d');
-    const paint = (bg, star, ink) => { g.fillStyle = bg; g.fillRect(0, 0, 1344, 1032); g.fillStyle = star; starPath(g, 672, 430, 330); g.fill(); g.fillStyle = ink; g.textAlign = 'center'; g.font = '800 128px "Archivo Wide"'; g.fillText('VAŠE LOGO', 672, 940); };
-    const pic = (...a) => { paint(...a); if (kind === 'mesh') { g.globalCompositeOperation = 'destination-out'; for (let y = 60; y < 980; y += 15) for (let x = 60 + (y / 15 % 2) * 7.5; x < 1290; x += 15) { g.beginPath(); g.arc(x, y, 4.3, 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; } const c = canvas(1344, 1032); c.getContext('2d').drawImage(art, 0, 0); return texture(c); };
+    const m = thing(kind === 'leskla' || kind === 'mesh' ? 'sublimacia' : 'bannery', { az: { matna: .18, leskla: -.2, blockout: .1, mesh: .15 }[kind], el: .04, w: .74, h: .74, at: [{ blockout: .16 }[kind] ?? -.2, .16, 0] }), W = 1.2, H = .96, N = 80;
+    const g = new T.Group(); g.rotation.y = SS.AZ; m.group.add(g);
+    const c = canvas(1500, 1200), x = c.getContext('2d'); x.fillStyle = '#fffaf5'; x.fillRect(0, 0, 1500, 1200); x.drawImage(SS.sampleArt(1400, 1100), 50, 50);
+    if (kind === 'mesh') { x.globalCompositeOperation = 'destination-out'; for (let j = 0; j < 100; j++) for (let i = 0; i < 126; i++) { const X = i * 12 + (j % 2) * 6, Y = j * 12; if (X < 60 || X > 1440 || Y < 60 || Y > 1140) continue; x.beginPath(); x.arc(X, Y, 3.7, 0, 7); x.fill(); } }
     const geo = new T.PlaneGeometry(W, H, N, N), p = geo.attributes.position, turn = kind === 'blockout';
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), v = (y + H / 2) / H, pull = 1 - v;
-      let z = kind === 'leskla' ? .05 * Math.cos(x * 2.4 + y * .8) + .006 * Math.sin(x * 8 + y * 3) * pull : .022 * Math.sin(x * 9 + y * 3) * pull + .012 * Math.sin(x * 21) * v * (1 - v) * 4, X = x, Y = y - .018 * Math.cos(x / W * Math.PI) * v;
-      if (turn) { const u = Math.max(0, x - .02 - (y + H / 2) * .32), r = .16, a = Math.min(u / r, 2.75); if (u > 0) { const rest = u - a * r; X = x - u + r * Math.sin(a) + rest * Math.cos(a); z += r * (1 - Math.cos(a)) + rest * Math.sin(a); } }
-      p.setXYZ(i, X, Y, z);
+      const u = p.getX(i), y = p.getY(i), v = (y + H / 2) / H, pull = 1 - v; let X = u, z = kind === 'leskla' ? .06 * Math.cos(u * 2.6 + y * .9) + .006 * Math.sin(u * 8 + y * 3) : .03 * Math.sin(u * 8 + y * 3) * pull + .016 * Math.sin(u * 19) * v * (1 - v) * 4;
+      if (turn) { const q = Math.max(0, u - .02 - (y + H / 2) * .32), r = .055, a = Math.min(q / r, 2.7); if (q > 0) { const rest = q - a * r; X = u - q + r * Math.sin(a) + rest * Math.cos(a); z += r * (1 - Math.cos(a)) + rest * Math.sin(a); } }
+      p.setXYZ(i, X, y, z);
     }
     geo.computeVertexNormals();
-    const base = { matna: { roughness: .95, specularIntensity: .15 }, leskla: { roughness: .07, clearcoat: 1, clearcoatRoughness: .02, envMap: softbox(), envMapIntensity: 1 }, blockout: { roughness: .8, specularIntensity: .2 }, mesh: { roughness: .85, specularIntensity: .15, alphaTest: .5 } }[kind];
-    put(geo, new T.MeshPhysicalMaterial({ map: pic('#ffffff', '#ff4a00', '#16110e'), side: turn ? T.FrontSide : T.DoubleSide, ...base }), 0, 0, 0, m.group);
-    if (kind === 'leskla') m.group.children[0].material.map = pic('#16110e', '#ff4a00', '#ffffff');
-    if (turn) { const t = pic('#16110e', '#ffffff', '#ff5a10'); t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; put(geo, new T.MeshPhysicalMaterial({ map: t, side: T.BackSide, ...base }), 0, 0, 0, m.group); }
-    const steel = mat(0xd9dbe0, .25, .9);
-    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => { if (turn && sx > 0) return; const e = put(new T.TorusGeometry(.0165, .006, 12, 32), steel, sx * (W / 2 - .04), sy * (H / 2 - .04) - .002, (kind === 'leskla' ? .024 : .012) + (sy < 0 ? .02 * Math.sin(sx * 5) : 0), m.group); e.castShadow = false; });
-    m.wall = true; return m;
+    const base = { matna: { roughness: 1, specularIntensity: .1 }, leskla: { roughness: .07, clearcoat: 1, clearcoatRoughness: .02, envMap: softbox(), envMapIntensity: .55 }, blockout: { roughness: .8, specularIntensity: .2 }, mesh: { roughness: .85, specularIntensity: .2, alphaTest: .5, transparent: true } }[kind];
+    put(geo, new T.MeshPhysicalMaterial({ map: texture(c), side: turn ? T.FrontSide : T.DoubleSide, ...base }), 0, 0, 0, g);
+    if (turn) { const b = canvas(1500, 1200), y = b.getContext('2d'); y.fillStyle = '#24389c'; y.fillRect(0, 0, 1500, 1200); y.fillStyle = '#f39a66'; y.font = '800 560px Nadpis'; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText('2. STRANA', 750, 640, 1380); const t = texture(b); t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; put(geo, new T.MeshPhysicalMaterial({ map: t, side: T.BackSide, ...base }), 0, 0, 0, g); }
+    const steel = mat(0xdfe2e8, .2, 1);
+    [[-1, 1], [1, 1], [0, 1], [-1, 0], [-1, -1]].forEach(([sx, sy]) => { if (turn && sx > 0) return; const X = sx * (W / 2 - .025), Y = sy * (H / 2 - .025), e = put(new T.TorusGeometry(.0135, .005, 12, 32), steel, X, Y, (kind === 'leskla' ? .06 * Math.cos(X * 2.6 + Y * .9) : 0) + .006, g); });
+    m.nofloor = true; return m;
   };
 
-  window.shot = async (name, w, h, bg) => {
-    const m = await shots[name]();
-    host.style.width = w / 2 + 'px'; host.style.height = h / 2 + 'px';
-    stage.dpr = 2; stage.add(m); stage.show(m, false); stage.cam = null; stage.resize();
-    stage.floor.visible = !m.product && !m.wall;
-    if (m.product || m.wall) { stage.key.position.set(m.group.position.x + 1.6, 2.6, 3.6); stage.key.target.position.set(m.group.position.x, 0, 0); }
-    stage.scene.background = bg ? new T.Color(bg) : null;
-    stage.cam = null; stage.draw(0);
-    const url = cv.toDataURL(bg ? 'image/jpeg' : 'image/webp', .9);
-    stage.scene.remove(m.group);
-    return url;
+  window.shot = async (name, w, h, bg, scale = 2) => {
+    const m = await shots[name](); host.style.width = w / scale + 'px'; host.style.height = h / scale + 'px';
+    stage.dpr = scale; stage.sets.forEach(s => stage.scene.remove(s.group)); stage.sets = [];
+    m.group.traverse(o => { if (o.morphTargetInfluences) o.frustumCulled = false; });
+    stage.add(m, 0); const lay = m.layout; m.layout = () => {}; stage.show(m, false); stage.floor.visible = !m.nofloor; stage.resize(); m.layout = lay;
+    stage.scene.background = bg ? new T.Color(bg) : null; stage.cam = null; stage.draw(0);
+    return cv.toDataURL(bg ? 'image/jpeg' : 'image/webp', .9);
   };
   window.ready = 1;
 })();
