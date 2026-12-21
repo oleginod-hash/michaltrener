@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt – Studio Stars Prešov</title>
+<meta name="description" content="Studio Stars, OC Hypernova, Vihorlatská 1/A, Sekčov, 080 01 Prešov. Otvorené každý deň.">
+<meta name="theme-color" content="#ff5000">
+<meta property="og:title" content="Kontakt – Studio Stars Prešov">
+<meta property="og:description" content="Studio Stars, OC Hypernova, Vihorlatská 1/A, Sekčov, 080 01 Prešov. Otvorené každý deň.">
+<meta property="og:image" content="img/og.jpg">
+<link rel="icon" href="img/ikona.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Preskočiť na obsah</a>
+<header class="orange">
+  <div class="in">
+    <a class="logo" href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M50 3l11.3 34.400h36.200L68.200 58.700l11.200 34.500L50 71.900 20.600 93.200l11.200-34.500L2.500 37.400h36.200z"/></svg>STUDIO STARS</a>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Hlavné menu">
+      <ul>
+        <li><a href="index.html">Domov</a></li>
+        <li class="sub">
+          <button id="sluzby-menu" type="button" aria-expanded="false" aria-controls="sluzby-zoznam">Služby</button>
+          <ul id="sluzby-zoznam">
+            <li><a href="vysivanie-a-nasivky.html">Vyšívanie a nášivky</a></li>
+            <li><a href="sublimacna-potlac.html">Sublimačná potlač</a></li>
+            <li><a href="tlac-reklamnych-bannerov.html">Tlač reklamných bannerov</a></li>
+          </ul>
+        </li>
+        <li><a href="kontakt.html" aria-current="page">Kontakt</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="obsah">
+<section class="orange" style="padding-inline:var(--pad)">
+  <div class="in kontakt">
+    <div>
+      <h1>Kontakt</h1>
+      <a class="tel" href="tel:1234567890">123-456-7890</a>
+      <h2>Adresa</h2>
+      <address>OC HYPERNOVA, Vihorlatská 1/A,<br>Sekčov, 080 01 Prešov</address>
+      <h2>Pracovné hodiny</h2>
+    <p>Pondelok - Piatok 8:00 - 18:00<br>Sobota - Nedeľa 8:00 - 16:00</p>
+    </div>
+    <div class="mapa">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ff5000" d="M50 3l11.3 34.400h36.200L68.200 58.700l11.200 34.500L50 71.900 20.600 93.200l11.200-34.500L2.500 37.400h36.200z"/></svg>
+    <p>48°59'58.7"N<br>21°16'14.3"E</p>
+      <a class="tlacidlo" href="https://www.google.com/maps/search/?api=1&amp;query=48.999639%2C21.270639" target="_blank" rel="noopener">Otvoriť v mapách</a>
+      <button type="button" id="nacitat-mapu">Zobraziť mapu tu</button>
+    </div>
+  </div>
+</section>
+
+<section class="band orange" id="objednavka">
+  <div class="vinyl">
+    <div class="ocka" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2>Objednávka</h2>
+    <form id="objednavka-form" data-endpoint="">
+      <div><label class="pole" for="meno">Meno</label><input id="meno" name="meno" autocomplete="given-name" placeholder="Vaše meno"></div>
+      <div><label class="pole" for="priezvisko">Priezvisko</label><input id="priezvisko" name="priezvisko" autocomplete="family-name" placeholder="Vaše priezvisko"></div>
+      <div class="cele"><label class="pole" for="email">Email*</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="Vaša emailová adresa"></div>
+      <div class="cele"><label class="pole" for="sprava">Správa*</label><textarea id="sprava" name="sprava" required placeholder="Opíšte vašu požiadavku"></textarea></div>
+      <div class="cele"><button class="tlacidlo" type="submit">Vyžiadať ponuku</button></div>
+    <p class="odpoved cele" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="in pata">
+    <div><h2>Pracovné hodiny</h2><p>Pondelok - Piatok 8:00 - 18:00<br>Sobota - Nedeľa 8:00 - 16:00</p></div>
+    <div><h2>Adresa</h2><address>OC HYPERNOVA, Vihorlatská 1/A,<br>Sekčov, 080 01 Prešov</address><a href="https://www.google.com/maps/search/?api=1&amp;query=48.999639%2C21.270639" target="_blank" rel="noopener">Otvoriť v mapách</a></div>
+    <div><h2>Kontakt</h2><p><a href="tel:1234567890">123-456-7890</a><br><a href="ochrana-osobnych-udajov.html">Ochrana osobných údajov</a></p></div>
+  </div>
+  <svg class="napis" viewBox="0 0 1000 118" role="img" aria-label="Studio Stars"><text x="500" y="112" text-anchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" font-family="'Archivo Wide','Arial Black',sans-serif" font-weight="800" font-size="130">STUDIO STARS</text></svg>
+</footer>
+<script src="js/site.js"></script>
+</body>
+</html>

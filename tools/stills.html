@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><title>Rendery pre web</title>
+<!-- Pomocná stránka: z 3D modelov vyrobí statické obrázky do priečinka img/. Na webe sa nepoužíva. -->
+<link rel="stylesheet" href="../css/style.css"></head>
+<body><div id="h" style="width:800px;height:800px"><canvas id="cv" style="width:100%;height:100%"></canvas></div>
+<script src="../vendor/three.min.js"></script><script src="../js/stage.js"></script><script src="../js/printer.js"></script><script src="../js/press.js"></script><script src="../js/embroidery.js"></script>
+<script>
+(async () => {
+  const T = THREE, { mat, put, cyl, box, canvas, texture, starPath, Stage } = SS;
+  await Promise.all(['800 40px "Archivo Wide"', '600 40px Archivo'].map(f => document.fonts.load(f, 'AŠ')));
+  const host = document.getElementById('h'), cv = document.getElementById('cv');
+  const stage = new Stage(host, cv);
+  const thing = (view, footprint = [.01, .01]) => ({ group: new T.Group(), footprint, playing: false, view: () => view });
+
+  const logo = (text, star, ink, w = 1200, h = 900) => {
+    const c = canvas(w, h), g = c.getContext('2d');
+    g.fillStyle = star; starPath(g, w / 2, h * .4, h * .39); g.fill();
+    g.fillStyle = ink; g.textAlign = 'center'; g.font = `800 ${h * .21}px "Archivo Wide"`; g.fillText(text, w / 2, h * .95, w);
+    return c;
+  };
+
+  const shots = {
+    async tricko() {
+      const m = thing({ az: -.32, el: .1, w: 1.0, h: 1.0, at: [0, 0, 0] }), s = new SS.Shirt();
+      s.paint(logo('VAŠE LOGO', '#ffffff', '#ffffff'), 1, '#ff4a00');
+      s.back.material.color.set(0xd93d00); s.collars.forEach(c => c.material.color.set(0xff4a00));
+      s.drape(0); m.group.add(s.group); m.product = true; return m;
+    },
+    async hrncek() {
+      const m = thing({ az: .12, el: .26, w: 1.5, h: 1.5, at: [.1, .5, 0] }), W = mat(0xffffff, .16), O = SS.orange(0xff4a00, .35, .5);
+      const pts = [[0, .02], [.36, .02], [.4, .05], [.41, .1], [.41, 1.0], [.4, 1.015], [.385, 1.0]].map(p => new T.Vector2(...p));
+      put(new T.LatheGeometry(pts, 96), W, 0, 0, 0, m.group);
+      const inn = put(new T.LatheGeometry([[.385, 1.0], [.38, .12], [.33, .07], [0, .07]].map(p => new T.Vector2(...p)), 96), O, 0, 0, 0, m.group); inn.material.side = T.DoubleSide;
+      SS.tube([[.38, .84, 0], [.55, .87, 0], [.68, .72, 0], [.69, .5, 0], [.6, .3, 0], [.38, .25, 0]], .046, O, m.group, 80);
+      const a = 1.9, g = new T.CylinderGeometry(.4115, .4115, .66, 64, 1, true, -a / 2 - .12, a);
+      const c = canvas(1500, 1270), x = c.getContext('2d'); x.drawImage(logo('LOGO', '#ff4a00', '#16110e'), 150, 160, 1200, 900);
+      const p = put(g, new T.MeshStandardMaterial({ map: texture(c), transparent: true, roughness: .18 }), 0, .53, 0, m.group); p.castShadow = false;
+      m.product = true; return m;
+    },
+    async nasivka() {
+      const m = thing({ az: -.24, el: .1, w: 1.12, h: 1.12, at: [0, 0, 0] });
+      const src = canvas(1000, 1000), g = src.getContext('2d');
+      g.fillStyle = '#231a16'; g.fillRect(0, 0, 1000, 1000);
+      g.fillStyle = '#ff4a00'; starPath(g, 500, 430, 360); g.fill(); g.fillStyle = '#fff'; starPath(g, 500, 430, 190); g.fill();
+      g.textAlign = 'center'; g.font = '800 215px "Archivo Wide"'; g.fillText('LOGO', 500, 925, 900);
+      const c = canvas(SS.stitch.S, SS.stitch.S); SS.stitch.drawAll(c.getContext('2d'), SS.stitch.plan(src));
+      const map = texture(c), geo = new T.PlaneGeometry(1, 1, 40, 40), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, .05 * Math.sin((p.getX(i) + .5) * 2.6) + .02 * Math.sin(p.getY(i) * 5));
+      geo.computeVertexNormals();
+      for (let k = 0; k < 7; k++) put(geo, new T.MeshStandardMaterial({ map, alphaTest: .5, roughness: .7, color: k === 6 ? 0xffffff : 0xb8b0aa }), 0, 0, -.018 + k * .003, m.group);
+      m.group.rotation.z = -.1; m.product = true; return m;
+    },
+    async baner() { return stroj('Printer', { az: .42, el: .22, w: 3.5, h: 2.1, at: [0, .82, .05] }); },
+    async og() { return stroj('Printer', { az: .34, el: .2, w: 3.0, h: 1.72, at: [0, .7, .05] }); },
+    async lis() { return stroj('Press', { az: .42, el: .22, w: 2.7, h: 2.2, at: [-.02, .74, .2] }); },
+    async vysivka() { return stroj('Embroidery', { az: .42, el: .22, w: 3.0, h: 2.5, at: [-.02, 1.05, .1] }); },
+    async matna() { return folia('matna'); }, async leskla() { return folia('leskla'); }, async blockout() { return folia('blockout'); }, async mesh() { return folia('mesh'); },
+  };
+  const stroj = (k, view) => { const m = new SS[k](); m.setImage(SS.sampleArt()); m.finish(); m.view = () => view; return m; };
+
+  /* šikmé svetelné okná, ktoré sa odrážajú v lesklej fólii */
+  const softbox = () => {
+    const s = new T.Scene(), g = new T.PlaneGeometry(1, 1);
+    [[-1.7, .3, .5, 5], [-.75, .3, .16, 5], [2.4, .2, .9, 5]].forEach(([x, y, w, h]) => {
+      const o = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(5, 5, 5), side: T.DoubleSide })); o.scale.set(w, h, 1); o.position.set(x, y, 4); o.rotation.z = -.35; s.add(o);
+    });
+    const pm = new T.PMREMGenerator(stage.renderer); return pm.fromScene(s, .002).texture;
+  };
+  /* zavesený baner s očkami, pre každý materiál iný povrch */
+  const folia = kind => {
+    const az = { matna: -.2, leskla: -.2, blockout: .0, mesh: -.2 }[kind];
+    const m = thing({ az, el: .06, w: 1.32, h: 1.2, at: [0, .02, 0] }), W = 1.12, H = .86, N = 60;
+    const art = canvas(1344, 1032), g = art.getContext('2d');
+    const paint = (bg, star, ink) => { g.fillStyle = bg; g.fillRect(0, 0, 1344, 1032); g.fillStyle = star; starPath(g, 672, 430, 330); g.fill(); g.fillStyle = ink; g.textAlign = 'center'; g.font = '800 128px "Archivo Wide"'; g.fillText('VAŠE LOGO', 672, 940); };
+    const pic = (...a) => { paint(...a); if (kind === 'mesh') { g.globalCompositeOperation = 'destination-out'; for (let y = 60; y < 980; y += 15) for (let x = 60 + (y / 15 % 2) * 7.5; x < 1290; x += 15) { g.beginPath(); g.arc(x, y, 4.3, 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; } const c = canvas(1344, 1032); c.getContext('2d').drawImage(art, 0, 0); return texture(c); };
+    const geo = new T.PlaneGeometry(W, H, N, N), p = geo.attributes.position, turn = kind === 'blockout';
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), v = (y + H / 2) / H, pull = 1 - v;
+      let z = kind === 'leskla' ? .05 * Math.cos(x * 2.4 + y * .8) + .006 * Math.sin(x * 8 + y * 3) * pull : .022 * Math.sin(x * 9 + y * 3) * pull + .012 * Math.sin(x * 21) * v * (1 - v) * 4, X = x, Y = y - .018 * Math.cos(x / W * Math.PI) * v;
+      if (turn) { const u = Math.max(0, x - .02 - (y + H / 2) * .32), r = .16, a = Math.min(u / r, 2.75); if (u > 0) { const rest = u - a * r; X = x - u + r * Math.sin(a) + rest * Math.cos(a); z += r * (1 - Math.cos(a)) + rest * Math.sin(a); } }
+      p.setXYZ(i, X, Y, z);
+    }
+    geo.computeVertexNormals();
+    const base = { matna: { roughness: .95, specularIntensity: .15 }, leskla: { roughness: .07, clearcoat: 1, clearcoatRoughness: .02, envMap: softbox(), envMapIntensity: 1 }, blockout: { roughness: .8, specularIntensity: .2 }, mesh: { roughness: .85, specularIntensity: .15, alphaTest: .5 } }[kind];
+    put(geo, new T.MeshPhysicalMaterial({ map: pic('#ffffff', '#ff4a00', '#16110e'), side: turn ? T.FrontSide : T.DoubleSide, ...base }), 0, 0, 0, m.group);
+    if (kind === 'leskla') m.group.children[0].material.map = pic('#16110e', '#ff4a00', '#ffffff');
+    if (turn) { const t = pic('#16110e', '#ffffff', '#ff5a10'); t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; put(geo, new T.MeshPhysicalMaterial({ map: t, side: T.BackSide, ...base }), 0, 0, 0, m.group); }
+    const steel = mat(0xd9dbe0, .25, .9);
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => { if (turn && sx > 0) return; const e = put(new T.TorusGeometry(.0165, .006, 12, 32), steel, sx * (W / 2 - .04), sy * (H / 2 - .04) - .002, (kind === 'leskla' ? .024 : .012) + (sy < 0 ? .02 * Math.sin(sx * 5) : 0), m.group); e.castShadow = false; });
+    m.wall = true; return m;
+  };
+
+  window.shot = async (name, w, h, bg) => {
+    const m = await shots[name]();
+    host.style.width = w / 2 + 'px'; host.style.height = h / 2 + 'px';
+    stage.dpr = 2; stage.add(m); stage.show(m, false); stage.cam = null; stage.resize();
+    stage.floor.visible = !m.product && !m.wall;
+    if (m.product || m.wall) { stage.key.position.set(m.group.position.x + 1.6, 2.6, 3.6); stage.key.target.position.set(m.group.position.x, 0, 0); }
+    stage.scene.background = bg ? new T.Color(bg) : null;
+    stage.cam = null; stage.draw(0);
+    const url = cv.toDataURL(bg ? 'image/jpeg' : 'image/webp', .9);
+    stage.scene.remove(m.group);
+    return url;
+  };
+  window.ready = 1;
+})();
+</script></body></html>
