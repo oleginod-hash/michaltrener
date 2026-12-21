@@ -368,7 +368,7 @@
     view(tall) {
       const t = this.t;
       if (t > this.end + .6) return tall ? { el: .12, w: 2.15, h: 2.85, at: [.06, 1.2, 0] } : { el: .12, w: 3.75, h: 2.2, at: [.08, .86, 0] };
-      if (t > SEW0) return tall ? { el: .5, w: 1.35, h: 1.6, at: [0, .74, .12] } : { el: .46, w: 2.1, h: 1.36, at: [.05, .74, .12] };
+      if (t > SEW0) return tall ? { el: .5, w: 1.35, h: 1.6, at: [0, .74, .12] } : { el: .44, w: 2.35, h: 1.6, at: [.05, .78, .12] };
       if (t > 1.2) return tall ? { el: .34, w: 2.0, h: 2.6, at: [0, 1.05, 0] } : { el: .3, w: 3.2, h: 2.05, at: [0, .8, 0] };
       return tall ? { el: .16, w: 2.15, h: 2.85, at: [0, 1.18, 0] } : { el: .14, w: 3.6, h: 2.25, at: [0, .86, 0] };
     }

@@ -63,7 +63,7 @@
   };
   const tick = m => {
     if (performance.now() > hold && status.textContent !== m.status) status.textContent = m.status;
-    bar.style.transform = `scaleX(${m.playing ? m.percent / 100 : 0})`;
+    bar.style.transform = `scaleX(${m.playing ? m.percent / 100 : 0})`; root.classList.toggle('vyroba', m.playing);
     if (!m.playing) labels();
   };
   const labels = () => {
@@ -89,7 +89,7 @@
     slides.style.setProperty('--i', KEYS.indexOf(k)); still.src = `img/cely-${k}.webp`;
     $$('.postava').forEach(p => { const on = p.dataset.stroj === k; p.classList.toggle('on', on); $('.volba', p).setAttribute('aria-pressed', on); });
     products();
-    if (stage) { if (old && old !== made[k]) old.idle(); const m = get(k); m.idle(); stage.show(m, move && !calm); bar.style.transform = 'scaleX(0)'; labels(); }
+    if (stage) { if (old && old !== made[k]) old.idle(); const m = get(k); m.idle(); stage.show(m, move && !calm); tick(m); }
   };
   const step = d => { const k = KEYS[(KEYS.indexOf(now) + d + 3) % 3]; show(k); open(k, { wait: true }); };
   const choose = k => { if (k !== now) show(k); open(k, { scroll: true }); mark(k); };
