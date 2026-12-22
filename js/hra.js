@@ -4,6 +4,9 @@
   const $ = (s, e = root) => e.querySelector(s), $$ = (s, e = root) => [...e.querySelectorAll(s)];
   const host = $('.scena'), cv = $('#platno'), pas = $('.pas'), nad = $('.nad'), subor = $('#foto'), chyt = $('#chytac'), uchyt = $('#uchyt'), ram = $('#ramik'), stav = $('#stav');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* bez 3D ostane úvodný obrázok a cesta k formuláru */
+  const bez = e => { console.error(e); root.classList.add('bez3d'); root.classList.remove('caka', 'zije'); const d = window.SS && SS.hra; if (d) { d.st.dead = true; d.mode = 'vyber'; } const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = '<span>Váš prehliadač nevie zobraziť 3D. Pošlite nám správu a náhľad vám pripravíme.</span> <a class="lnk" href="#kontakt">Napísať správu</a>'; pas.replaceChildren(p); };
+  if (!window.THREE || !window.SS || !SS.Rezia) return bez(new Error('Chýba knižnica 3D'));
 
   const STROJE = {
     bannery: { n: 'Bannery', veta: 'Tlačíme na odolné PVC, do interiéru aj von.', viac: 'Viac o banneroch', p: ['banner'] },
@@ -182,11 +185,11 @@
   const start = async () => {
     SS.setLook(VZHLAD[document.documentElement.dataset.farby] || {});
     nadpis(); vyrobky(); vidno(); if (!cv.getContext) throw 0; D = SS.hra = new SS.Rezia(host, cv); D.calm = calm.matches; calm.addEventListener('change', () => (D.calm = calm.matches)); plocha(true); D.onframe = obrys; D.onstat = (s, t) => { const m = D.marks || [.33, .66]; [[0, m[0]], [m[0], m[1]], [m[1], 1]].forEach(([a, b], i) => { const d = pas.children[i], k = clamp((t - a) / (b - a)); d.style.setProperty('--p', k.toFixed(3)); d.classList.toggle('ide', k > 0 && k < 1); d.classList.toggle('bolo', k >= 1); }); };
-    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); for (let n = 0; n !== S.stroj; ) { n = S.stroj; D.prod = vyr(); await D.machine(n); } D.prod = vyr(); await folia(); D.settle(); ready = true; plocha(true); sadni(); requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('zije'); hotova(); }));
+    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); for (let n = 0; n !== S.stroj; ) { n = S.stroj; D.prod = vyr(); await D.machine(n); } D.prod = vyr(); await folia(); D.settle(); D.st.draw(false); if (D.st.chyby) throw new Error('Grafika nevie zobraziť scénu'); ready = true; plocha(true); sadni(); requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('zije'); hotova(); }));
     /* keď prehliadač uvoľní grafickú pamäť, ostane obrázok a scéna sa potom vráti */
     cv.addEventListener('webglcontextlost', () => root.classList.remove('zije')); cv.addEventListener('webglcontextrestored', () => { root.classList.add('zije'); D.wake(); });
     const dalej = () => { if (navigator.connection && navigator.connection.saveData) return; PORADIE.filter(n => n !== S.stroj).reduce((q, n) => q.then(() => SS.load(SS.PACK[n])), Promise.resolve()).catch(() => 0); }; window.requestIdleCallback ? requestIdleCallback(dalej, { timeout: 4000 }) : setTimeout(dalej, 2500);
   };
   SS.stav = S; SS.kroky = { stroj, vyrobok, umiestni, vyrob, spat, naMiesto, nahraj };
-  start().catch(e => { console.error(e); root.classList.add('bez3d'); root.classList.remove('caka'); pas.replaceChildren(); const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = '<span>Váš prehliadač nevie zobraziť 3D. Pošlite nám správu a náhľad vám pripravíme.</span> <a class="lnk" href="#kontakt">Napísať správu</a>'; pas.append(p); });
+  start().catch(bez);
 })();

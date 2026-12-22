@@ -171,19 +171,32 @@
         vec3 tone(vec3 x){const float st=.72;float p=max(x.r,max(x.g,x.b));if(p>st){float d=1.-st,q=1.-d*d/(p+d-st);x*=q/p;float g=1.-1./(.16*(p-q)+1.);x=mix(x,vec3(q),g);}return x;}
         void main(){vec4 c=texture2D(a,vUv);if(c.a<.0005){gl_FragColor=vec4(0.);return;}vec3 x=tone(max(vec3(0.),c.rgb/c.a)*e);x=mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(.41667))-.055,step(.0031308,x));
         float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;float al=min(1.,c.a);gl_FragColor=vec4((x+n/255.)*al,al);}`, depthTest: false, depthWrite: false, blending: T.NoBlending });
-      this.env();
+      this.chyby = 0; r.debug.onShaderError = (gl, p, v, f) => { this.chyby++; console.error('Shader', gl.getProgramInfoLog(p), gl.getShaderInfoLog(v), gl.getShaderInfoLog(f)); };
+      this.zvlada(full); this.env();
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.dead = true; });
       cv.addEventListener('webglcontextrestored', () => { this.dead = false; this.env(); this.targets(true); this.touch(); });
       this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host); this.resize();
     }
-    env() { const p = new T.PMREMGenerator(this.r), s = studio(); this.envRT = p.fromScene(s, .02); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = .92; p.dispose(); }
+    /* nie každý telefón vie kresliť do textúry s polovičnou presnosťou alebo s vyhladenými hranami: skúsime to na pár bodoch a použijeme prvé, čo naozaj funguje */
+    zvlada(vs) {
+      const { r } = this, gl = r.getContext(), u = this.mix.uniforms, px = new Uint8Array(4), m = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'void main(){gl_FragColor=vec4(.5,.25,.75,1.);}', depthTest: false, depthWrite: false, blending: T.NoBlending }); let cele = null; this.typ = null;
+      for (const t of [[T.HalfFloatType, 4], [T.HalfFloatType, 0], [T.UnsignedByteType, 4], [T.UnsignedByteType, 0]]) {
+        const a = new T.WebGLRenderTarget(8, 8, { type: t[0], samples: t[1] }), b = new T.WebGLRenderTarget(8, 8, { depthBuffer: false });
+        this.pass(m, a); if (!cele && gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) cele = t;
+        u.a.value = u.b.value = a.texture; u.k.value = 1; this.pass(this.mix, b); r.readRenderTargetPixels(b, 3, 3, 1, 1, px); a.dispose(); b.dispose();
+        if (Math.abs(px[0] - 128) < 6 && Math.abs(px[1] - 64) < 6 && Math.abs(px[2] - 191) < 6) { this.typ = t; break; }
+      }
+      this.typ = this.typ || cele || [T.UnsignedByteType, 0]; r.setRenderTarget(null); m.dispose();
+    }
+    /* svetlo štúdia; kde ho grafika nevie vypočítať, zastúpi ho jednoduché svetlo zhora */
+    env() { if (this.typ[0] !== T.HalfFloatType) { if (!this.hemi) this.scene.add((this.hemi = new T.HemisphereLight('#ffffff', '#e6dbcf', 2.7))); return; } const p = new T.PMREMGenerator(this.r), s = studio(); this.envRT = p.fromScene(s, .02); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = .92; p.dispose(); }
     /* dosah tieňa okolo cieľa pohľadu: menší výrez = ostrejší tieň */
     reach(r, at) { const c = this.key.shadow.camera; if (at) { this.key.target.position.copy(at); this.key.position.copy(at).add(V(-3.4, 5.4, 4.0)); } if (this.rr === r && !at) return; this.rr = r; Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: .5, far: 14 }); c.updateProjectionMatrix(); this.key.shadow.radius = 13.5 * .085 / (2 * r) * 1; }
-    resize() { const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h || (w === this.w && h === this.h)) return; this.w = w; this.h = h; this.r.setPixelRatio(1); this.targets(true); this.onsize && this.onsize(); this.touch(); }
+    resize() { const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h || (w === this.w && h === this.h)) return; this.w = w; this.h = h; const f = Math.max(.7, Math.min(2, window.devicePixelRatio || 1, Math.sqrt((slab ? 3.4e6 : 5e6) / (w * h)))); this.dpr *= f / this.full; this.full = f; this.r.setPixelRatio(1); this.targets(true); this.onsize && this.onsize(); this.touch(); }
     targets(force) {
       const W = Math.round(this.w * this.dpr), H = Math.round(this.h * this.dpr); if (!force && this.W === W && this.H === H) return; this.W = W; this.H = H;
-      this.r.setSize(W, H, false); [this.A, this.B, this.C, this.L].forEach(t => t && t.dispose());
-      const mk = (s, k = 1) => new T.WebGLRenderTarget(Math.round(W * k), Math.round(H * k), { type: T.HalfFloatType, samples: s, depthBuffer: s > 0, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.A = mk(4); this.B = mk(0); this.C = mk(0); this.L = null;
+      this.r.setSize(W, H, false); [this.A, this.B, this.C].forEach(t => t && t.dispose());
+      const mk = (s, hlb) => new T.WebGLRenderTarget(W, H, { type: this.typ[0], samples: s, depthBuffer: hlb, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.A = mk(this.typ[1], true); this.B = mk(0, false); this.C = mk(0, false);
     }
     touch() { this.n = 0; this.sh = true; }
     /* pohľad: at = stred záberu, w×h = koľko metrov sa má zmestiť do voľnej plochy medzi ovládaním */
