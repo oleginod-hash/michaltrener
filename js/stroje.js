@@ -12,9 +12,9 @@
   const TH = .74, RZ = -.40, BT = .80, ZS = 1.02, NZ = .30, ZP = .93;
   /* m = stroj, k = stôl so stojanom: x, z, natočenie; f = najväčšia veľkosť fólie v metroch; v = záber */
   const LAY = {
-    sublimacia: { d: { m: [-.40, 0, -.5], k: [1.38, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .14, w: 4.72, h: 1.86 } }, m: { m: [-.76, 0, -.5], k: [.84, -.05, -.2], f: .52, v: { at: [.10, .93, 0], el: .15, w: 3.3, h: 1.98 } } },
-    bannery: { d: { m: [-.66, 0, -.5], k: [1.64, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .15, w: 5.45, h: 1.9 } }, m: { m: [-.92, 0, -.86], k: [.98, -.1, -.2], f: .52, v: { at: [.05, .96, 0], el: .17, w: 3.78, h: 2.0 } } },
-    vysivanie: { d: { m: [-.42, 0, -.5], k: [1.22, 0, -.2], f: .50, v: { at: [.08, .96, 0], el: .13, w: 4.4, h: 2.08 } }, m: { m: [-.62, 0, -.5], k: [.76, -.05, -.2], f: .40, v: { at: [.11, .99, 0], el: .14, w: 3.06, h: 2.1 } } }
+    sublimacia: { d: { m: [-.40, 0, -.5], k: [1.38, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .14, w: 4.72, h: 1.86 } }, m: { m: [-.76, 0, -.5], k: [.84, -.05, -.2], f: .82, v: { at: [.10, .93, 0], el: .15, w: 3.3, h: 1.98 } } },
+    bannery: { d: { m: [-.66, 0, -.5], k: [1.64, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .15, w: 5.45, h: 1.9 } }, m: { m: [-.92, 0, -.86], k: [.98, -.1, -.2], f: .92, v: { at: [.05, .96, 0], el: .17, w: 3.78, h: 2.0 } } },
+    vysivanie: { d: { m: [-.42, 0, -.5], k: [1.22, 0, -.2], f: .50, v: { at: [.08, .96, 0], el: .13, w: 4.4, h: 2.08 } }, m: { m: [-.62, 0, -.5], k: [.76, -.05, -.2], f: .74, v: { at: [.11, .99, 0], el: .14, w: 3.06, h: 2.1 } } }
   };
   const PACK = { sublimacia: 'lis', bannery: 'tlac', vysivanie: 'vys' };
   /* pôdorysy v súradniciach stroja a kútika, podľa nich sa stráži, že sa nič neprelína */
@@ -116,9 +116,9 @@
     wide() { const v = this.cfg.v; return { at: V(...v.at), az: 0, el: v.el, w: v.w, h: v.h }; }
     near(id = this.prod, fin = false) {
       const ry = this.cfg.k[2], h = this.homeOf(id), o = this.o[id], s = this.phone ? 1 : 1.12, u = o.pos;
-      if (id === 'tricko') { if (fin && this.cur === 'vysivanie') { const c = o.at(u.x, u.y).p, w = clamp(u.w * 2.6, .34, .62); return { at: c.add(V(0, -.02, 0)), az: ry + (u.x > 0 ? -.16 : .14), el: .06, w: w * s, h: w * .78 * s }; } return this.phone ? { at: h.p.clone().add(V(0, -.035, 0)), az: ry, el: .045, w: .80, h: .88 } : { at: h.p.clone().add(V(0, .045, 0)), az: ry, el: .045, w: .92, h: 1.10 }; }
+      if (id === 'tricko') { if (this.cur === 'vysivanie') { if (!fin) return { at: h.p.clone().add(V(0, .115, 0)), az: ry, el: .045, w: .50 * s, h: .43 * s }; const c = o.at(u.x, u.y).p, w = clamp(u.w * 1.9, .21, .5); return { at: c.add(V(0, .018, 0)), az: ry + (u.x > 0 ? -.16 : .14), el: .06, w, h: w * (this.phone ? 1.15 : .95) }; } return this.phone ? { at: h.p.clone().add(V(0, .020, 0)), az: ry, el: .045, w: .86, h: 1.03 } : { at: h.p.clone().add(V(0, .045, 0)), az: ry, el: .045, w: .92, h: 1.10 }; }
       if (id === 'banner') { const p = this.showP().p; return { at: p.clone().add(V(0, -BL / 2 + (fin ? .0 : -.03), 0)), az: this.cfg.m[2] * .35, el: .05, w: 1.5 * s, h: (fin ? 1.12 : 1.16) * s }; }
-      const y = id === 'hrncek' ? MH / 2 : id === 'siltovka' ? .040 : 0; return { at: h.p.clone().add(V(0, y, 0)), az: ry + (id === 'siltovka' ? .30 : 0), el: id === 'siltovka' ? .12 : .16, w: (id === 'nasivka' ? .24 : .32) * s, h: (id === 'nasivka' ? .20 : id === 'siltovka' ? .26 : .235) * s };
+      const y = id === 'hrncek' ? MH / 2 : id === 'siltovka' ? .040 : 0; return { at: h.p.clone().add(V(0, y, 0)), az: ry + (id === 'siltovka' ? .30 : 0), el: id === 'siltovka' ? .12 : .16, w: (id === 'nasivka' ? .18 : id === 'siltovka' ? .25 : .19) * s, h: (id === 'nasivka' ? .16 : id === 'siltovka' ? .22 : .17) * s };
     }
     view() { return this.mode === 'vyber' ? this.wide() : this.near(this.prod, this.mode === 'hotovo'); }
     /* banner pripravený na umiestnenie: rozrolovaný nad tlačiarňou */
@@ -126,10 +126,13 @@
     stage0() { const o = this.obj(), id = this.prod; if (id === 'banner') { put(o.group, this.showP()); o.hang(); o.cord(true); } else put(o.group, this.face(1)); this.film.fade(0); if (id === 'tricko') { this.K.vesiak.quaternion.copy(Q(0, o.u.uSide.value < 0 ? Math.PI : 0)); } }
     /* natočenie výrobku tak, aby zvolené miesto pozeralo na kameru */
     face(k = 1) { const id = this.prod, h = this.homeOf(id), o = this.obj(), r = this.cfg.k[2]; if (id === 'hrncek') { const a = o.pos.x / MR; return P(h.p, h.q.clone().slerp(Q(0, r + H - a, 0), k)); } if (id === 'siltovka') return P(h.p, h.q.clone().slerp(Q(.08, r + .30 - clamp(o.pos.x / .11, -1, 1) * .8, 0), k)); return h; }
-    finale() { const o = this.obj(); if (this.prod === 'banner') { put(o.group, this.showP()); o.hang(); o.cord(true); o.eyes(1); o.printed(9); } else put(o.group, this.face(1)); if (this.prod === 'tricko') this.K.vesiak.quaternion.copy(Q(0, o.u.uSide.value < 0 ? Math.PI : 0)); }
+    finale() { const o = this.obj(); this.film.fade(0); if (this.prod === 'banner') { put(o.group, this.showP()); o.hang(); o.cord(true); o.eyes(1); o.printed(9); } else put(o.group, this.face(1)); if (this.prod === 'tricko') this.K.vesiak.quaternion.copy(Q(0, o.u.uSide.value < 0 ? Math.PI : 0)); }
 
     /* voľná plocha medzi ovládaním, prechádza plynulo */
-    area(s, now) { this.safeT = s; this.fh = null; if (this.mode === 'vyber' && this.cur && !this.slide && !this.kfrom) this.filmIdle(); if (now || this.calm || !this.cur) { this.st.safe = s.slice(); if (this.cur) this.st.touch(); } this.wake(); }
+    area(s, now) {
+      /* na telefóne scéna sedí nižšie, nad strojom ostane miesto pre fóliu */
+      if (this.phone && this.mode === 'vyber' && this.cur) { const v = this.cfg.v, w = this.st.w - s[0] - s[2], n = v.h * w / v.w, x = this.st.h - s[1] - s[3] - n; if (x > 0) s = [s[0], s[1] + x * .86, s[2], s[3]]; }
+      this.safeT = s; this.fh = null; if (this.mode === 'vyber' && this.cur && !this.slide && !this.kfrom) this.filmIdle(); if (now || this.calm || !this.cur) { this.st.safe = s.slice(); if (this.cur) this.st.touch(); } this.wake(); }
     /* ---- prechody ---- */
     tween(dur, f, delay = 0) { return new Promise(ok => { const j = { t: -delay, d: this.calm ? Math.min(dur, .01) : dur, f, ok }; this.jobs.add(j); this.wake(); }); }
     async machine(name) {
@@ -184,7 +187,7 @@
     /* fólia letí z ľavej strany na miesto */
     filmFly(t, a, b, to, w, land = {}, via = null) { const f = this.film, k = seg(t, a, b), S = Math.max(.42 * f.m.iw / Math.max(f.m.iw, f.m.ih), w); if (k <= 0) { f.fade(0); return; } if (!this.fA) this.fA = P(to.p.clone().add(this.dir(...(this.key === 'print' ? [-2.6, .35, 1.1] : [-1.5, .55, .9]))), Q(0, this.cfg.m[2] + .3, 0)); f.size(lerp(S, w, ease(seg(k, .1, .95)))); f.bend({ curl: .8 * (1 - smooth(seg(k, 0, .5))), sag: .05 * Math.sin(k * Math.PI) + .025 * (1 - k), ...land }); f.fade(1); const v = via || [[-.55, .34, .62], [-.10, .16, .34]]; put(f.group, fly(this.fA, P(to.p, to.q), v.map(q => to.p.clone().add(this.dir(...q))), k, .06, .74)); }
     cloth(a, b, t, dir) { /* let trička medzi vešiakom a strojom */ const o = this.o.tricko, k = ease(t), side = o.u.uSide.value, m = smooth(dir > 0 ? seg(t, .16, .66) : seg(t, .32, .84)), lay = dir > 0 ? m : 1 - m, g = a.p.clone(), up = dir > 0 ? [g.clone().add(V(-.05, .22, .42)), b.p.clone().lerp(g, .32).setY(Math.max(g.y, b.p.y) + .34).add(V(0, 0, .25)), b.p.clone().add(V(0, .20, .01))] : [a.p.clone().add(V(0, .20, .02)), a.p.clone().lerp(b.p, .68).setY(Math.max(a.p.y, b.p.y) + .34).add(V(0, 0, .25)), b.p.clone().add(V(-.05, .20, .40))]; void k;
-      put(o.group, dir > 0 ? fly(a, b, up, t, .12, .64) : fly(a, b, up, t, .34, .86)); o.pose(1 - lay, side > 0 ? lay : 0, side < 0 ? lay : 0); o.fl.value.set(.0075 * Math.sin(Math.PI * clamp(t)) , t * 9); }
+      put(o.group, dir > 0 ? fly(a, b, up, t, .12, .64) : fly(a, b, up, t, .34, .86)); o.pose(1 - lay, side > 0 ? lay : 0, side < 0 ? lay : 0); o.fl.value.set(.0075 * Math.sin(Math.PI * clamp(t)) * (1 - lay), t * 9); }
 
     t_press(t) {
       const o = this.obj(), M = this.mm(), f = this.film, vM = this.shot('lis'), vW = this.shot('lisW');
@@ -263,7 +266,7 @@
     pick(x, y) { if (this.mode !== 'vyber' || !this.C) return null; let b = null, d = 1e9; const pad = this.phone ? 24 : 10, r = this.st.cv.getBoundingClientRect(), S = { tricko: [.30, .40, 0], hrncek: [.075, .075, MH / 2], siltovka: [.11, .085, .05], nasivka: [.075, .075, 0], banner: [.07, .65, 0] }; for (const id in this.o) { const g = this.o[id].group, p = this.st.px(g.position.clone().add(V(0, S[id][2], 0))), k = this.st.h / (2 * Math.tan(this.st.cam.fov * Math.PI / 360) * this.st.cam.position.distanceTo(g.position)), dx = Math.abs(x - r.left - p[0]) - S[id][0] * k, dy = Math.abs(y - r.top - p[1]) - S[id][1] * k, e = Math.max(dx, dy); if (e < pad && e + (id === 'tricko' ? 12 : 0) < d) { d = e + (id === 'tricko' ? 12 : 0); b = id; } } return b; }
     hitFlat(x, y) { const o = this.obj(); o.group.updateMatrixWorld(true); return o.hit(this.ray(x, y)); }
     /* rohy motívu na obrazovke */
-    box() { const o = this.obj(), u = o.pos; o.group.updateMatrixWorld(true); const c = (x, y) => { const s = o.at(x, y), v = this.st.px(s.p), n = s.n.dot(this.st.cam.position.clone().sub(s.p).normalize()); return [v[0], v[1], n]; }, w = u.w / 2, h = u.h / 2, L = []; for (let i = 0; i < 8; i++) L.push(c(u.x - w + u.w * i / 8, u.y + h)); for (let i = 0; i < 6; i++) L.push(c(u.x + w, u.y + h - u.h * i / 6)); for (let i = 0; i < 8; i++) L.push(c(u.x + w - u.w * i / 8, u.y - h)); for (let i = 0; i < 6; i++) L.push(c(u.x - w, u.y - h + u.h * i / 6)); return { line: L, br: c(u.x + w, u.y - h), tl: c(u.x - w, u.y + h), c: c(u.x, u.y) }; }
+    box() { const o = this.obj(), u = o.pos, R = this.spec().round; o.group.updateMatrixWorld(true); const c = (x, y) => { const r = Math.hypot(x, y); if (R && r > R) { x *= R / r; y *= R / r; } const s = o.at(x, y), v = this.st.px(s.p), n = s.n.dot(this.st.cam.position.clone().sub(s.p).normalize()); return [v[0], v[1], n]; }, w = u.w / 2, h = u.h / 2, L = []; for (let i = 0; i < 8; i++) L.push(c(u.x - w + u.w * i / 8, u.y + h)); for (let i = 0; i < 6; i++) L.push(c(u.x + w, u.y + h - u.h * i / 6)); for (let i = 0; i < 8; i++) L.push(c(u.x + w - u.w * i / 8, u.y - h)); for (let i = 0; i < 6; i++) L.push(c(u.x - w, u.y - h + u.h * i / 6)); return { line: L, br: c(u.x + w, u.y - h), tl: c(u.x - w, u.y + h), c: c(u.x, u.y) }; }
 
     /* ---- slučka ---- */
     wake() { if (!this.raf && this.vis && !document.hidden && this.cur) { this.last = 0; this.raf = requestAnimationFrame(this.loop); } }

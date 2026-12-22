@@ -53,12 +53,13 @@
 
   /* ---------- miesto a veľkosť ---------- */
   const rozmer = () => { const k = D.obj().k; return { w: S.cm * k, h: S.cm * k / S.ar }; };
-  const hranice = () => { const s = spec(), k = D.obj().k, z = s.zone, W = z[2] - z[0], H = z[3] - z[1], cover = S.rez > 0; let hi = Math.min(s.cm[1], cover ? 999 : Math.min(W / k, H / k * S.ar)); if (s.maxH) hi = Math.min(hi, s.maxH * S.ar); if (s.round && !cover) hi = Math.min(hi, 2 * s.round / k * .98); return [Math.min(s.cm[0], hi * .6), Math.floor(hi * 2) / 2]; };
+  const hranice = () => { const s = spec(), k = D.obj().k, z = s.zone, W = z[2] - z[0], H = z[3] - z[1], cover = S.rez > 0; let hi = Math.min(s.cm[1], cover ? 999 : Math.min(W / k, H / k * S.ar)); if (s.maxH) hi = Math.min(hi, s.maxH * S.ar); if (s.round && !cover) hi = Math.min(hi, 2 * s.round / k * .98); const q = krok(); return [Math.min(s.cm[0], Math.round(hi * .6)), Math.floor(hi / q + 1e-6) * q]; };
+  const krok = () => (spec().cm[1] < 20 ? .1 : .5);
   const drz = () => { const s = spec(), z = s.zone, { w, h } = rozmer(); if (s.round) { const m = Math.max(0, s.round - Math.min(w, h) / 2), r = Math.hypot(S.x, S.y); if (r > m) { S.x *= m / (r || 1); S.y *= m / (r || 1); } return; } const ax = (v, a, b, q) => { let lo = a + q / 2, hi = b - q / 2; if (lo > hi) [lo, hi] = [hi, lo]; return clamp(v, lo, hi); }; S.x = ax(S.x, z[0], z[2], w); S.y = ax(S.y, z[1], z[3], h); };
   const cislo = v => (v < 10 ? Math.round(v * 2) / 2 : Math.round(v)).toString().replace('.', ',');
   const popis = () => { const a = S.cm, b = S.cm / S.ar; return `${cislo(a)} × ${cislo(b)} cm`; };
   const poloz = () => {
-    drz(); const { w, h } = rozmer(); D.place({ x: S.x, y: S.y, w, h }, S.side); const v = $('#velkost'), [lo, hi] = hranice(); v.min = lo; v.max = hi; v.step = .5; v.value = S.cm; v.style.setProperty('--p', clamp((S.cm - lo) / (hi - lo || 1))); v.setAttribute('aria-valuetext', popis()); $('#cm').textContent = popis(); $$('.miesta button').forEach((b, i) => b.setAttribute('aria-pressed', i === S.miesto));
+    drz(); const { w, h } = rozmer(); D.place({ x: S.x, y: S.y, w, h }, S.side); const v = $('#velkost'), [lo, hi] = hranice(); v.min = lo; v.max = hi; v.step = krok(); v.value = S.cm; v.style.setProperty('--p', clamp((S.cm - lo) / (hi - lo || 1))); v.setAttribute('aria-valuetext', popis()); $('#cm').textContent = popis(); $$('.miesta button').forEach((b, i) => b.setAttribute('aria-pressed', i === S.miesto));
   };
   const obnov = () => { const w = sew(); D.motif(S.platno, w); D.dress(); };
   let odklad = 0; const prerataj = () => { if (S.stroj !== 'vysivanie') return; clearTimeout(odklad); odklad = setTimeout(() => { if (S.krok === 'miesto') obnov(); }, 260); };
@@ -68,9 +69,11 @@
 
   /* ---------- kroky ---------- */
   const vidno = () => {
-    const t = druh() === 'text'; pas.dataset.krok = S.krok; root.dataset.krok = S.krok; const on = { vyber: 'vyber', miesto: t ? 'text' : 'foto', vyroba: 'vyroba', hotovo: 'hotovo' }[S.krok];
+    const pred = ready && host.clientWidth < 760 && !calm.matches ? [...pas.children].map(d => d.offsetHeight) : null, t = druh() === 'text'; pas.dataset.krok = S.krok; root.dataset.krok = S.krok; const on = { vyber: 'vyber', miesto: t ? 'text' : 'foto', vyroba: 'vyroba', hotovo: 'hotovo' }[S.krok];
     $$('.d1 .k').forEach(k => (k.hidden = k.dataset.k !== on)); $$('.d2 .k').forEach(k => (k.hidden = k.dataset.k !== S.krok)); $$('.d3 .k').forEach(k => (k.hidden = k.dataset.k !== (S.krok === 'vyber' ? (ibaText() ? 'napis' : 'nahrat') : S.krok)));
-    $('.spat').hidden = S.krok !== 'miesto'; $('.preskoc').hidden = S.krok !== 'vyroba'; const w = slova(); $('.start').textContent = w.start; $('.chcem').textContent = w.chcem; $$('.faza').forEach((f, i) => (f.textContent = w.f[i])); $('.ina').textContent = t ? 'Iný text' : 'Iná fotka'; plocha();
+    $('.spat').hidden = S.krok !== 'miesto'; $('.preskoc').hidden = S.krok !== 'vyroba'; const w = slova(); $('.start').textContent = w.start; $('.chcem').textContent = w.chcem; $$('.faza').forEach((f, i) => (f.textContent = w.f[i])); $('.ina').textContent = t ? 'Iný text' : 'Iná fotka';
+    if (pred) [...pas.children].forEach((d, i) => { const h = d.offsetHeight; if (h !== pred[i] && d.animate) d.animate([{ height: pred[i] + 'px', minHeight: 0 }, { height: h + 'px', minHeight: 0 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); });
+    plocha();
   };
   const fokus = s => { if (pas.contains(document.activeElement) || document.activeElement === document.body || document.activeElement === subor) { const e = $(s); e && e.focus({ preventScroll: true }); } };
   const hlas = t => { stav.textContent = t; };
@@ -128,7 +131,7 @@
   const matica = () => { const o = D.obj(), e = .004, p = (x, y) => D.st.px(o.at(x, y).p), a = p(S.x - e, S.y), b = p(S.x + e, S.y), c = p(S.x, S.y - e), d = p(S.x, S.y + e), A = (b[0] - a[0]) / 2 / e, B = (d[0] - c[0]) / 2 / e, C = (b[1] - a[1]) / 2 / e, E = (d[1] - c[1]) / 2 / e, q = A * E - B * C || 1; return (dx, dy) => [(E * dx - B * dy) / q, (-C * dx + A * dy) / q]; };
   const vlastne = () => { S.miesto = null; };
   const prsty = new Map();
-  const zmena = cm => { const [lo, hi] = hranice(); S.cm = clamp(Math.round(cm * 2) / 2, lo, hi); poloz(); prerataj(); };
+  const zmena = cm => { const [lo, hi] = hranice(); S.cm = clamp(Math.round(cm / krok()) * krok(), lo, hi); poloz(); prerataj(); };
   chyt.addEventListener('pointerdown', e => { if (S.krok !== 'miesto') return; chyt.setPointerCapture(e.pointerId); prsty.set(e.pointerId, [e.clientX, e.clientY]); if (prsty.size === 2) { const [a, b] = [...prsty.values()]; tah = { typ: 'stlac', d: Math.hypot(a[0] - b[0], a[1] - b[1]), cm: S.cm }; } else tah = { typ: 'posun', x: e.clientX, y: e.clientY, sx: S.x, sy: S.y, m: matica() }; chyt.classList.add('drzi'); });
   chyt.addEventListener('pointermove', e => {
     if (!tah || !prsty.has(e.pointerId)) return; prsty.set(e.pointerId, [e.clientX, e.clientY]); if (tah.typ === 'stlac') { if (prsty.size < 2) return; const [a, b] = [...prsty.values()]; zmena(tah.cm * Math.hypot(a[0] - b[0], a[1] - b[1]) / (tah.d || 1)); return; }
@@ -163,7 +166,7 @@
 
   /* ---------- voľná plocha medzi nadpisom a pásom ---------- */
   const plocha = instant => {
-    if (!D) return; const h = host.getBoundingClientRect(), p = pas.getBoundingClientRect(), n = $('.nadpis').getBoundingClientRect(), z = $('.hlava').getBoundingClientRect(), tel = h.width < 760, prac = S.krok !== 'vyber', top = (tel ? (prac ? z.bottom + 44 : n.bottom + 4) : z.bottom) - h.top, bot = h.bottom - p.top + (tel ? 10 : 14) + (S.krok === 'miesto' && tel ? 34 : 0);
+    if (!D) return; const h = host.getBoundingClientRect(), p = pas.getBoundingClientRect(), n = $('.nadpis').getBoundingClientRect(), z = $('.hlava').getBoundingClientRect(), zn = $('.znacka').getBoundingClientRect(), tel = h.width < 760, prac = S.krok !== 'vyber', top = (tel ? (prac ? zn.bottom + 4 : n.bottom + 4) : z.bottom) - h.top, bot = h.bottom - p.top + (tel ? 10 : 14) + (S.krok === 'miesto' && tel ? 30 : 0);
     if (!prac) { const f = $('.nazov').getBoundingClientRect(), g = $('.pod').getBoundingClientRect(); D.text = [tel ? 12 : f.left - h.left, 0, 0, (tel ? f.bottom : g.bottom) - h.top]; }
     D.area([tel ? 6 : 24, Math.max(0, top), tel ? 6 : 24, Math.max(0, bot)], instant);
   };

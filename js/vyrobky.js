@@ -167,21 +167,21 @@
     }
     /* m = plátno s motívom, okraj je v pomere k väčšej strane */
     art(m) {
-      const M = Math.max(m.width, m.height), b = .075, t = .15, ar = m.width / m.height, iw = ar >= 1 ? 1 : ar, ih = ar >= 1 ? 1 / ar : 1, W = iw + 2 * b, H = ih + b + t, S = 860, c = canvas(W * S, H * S), g = c.getContext('2d'), rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x * S, y * S, w * S, h * S, r * S); };
+      const b = .075, ar = m.width / m.height, iw = ar >= 1 ? 1 : ar, ih = ar >= 1 ? 1 / ar : 1, W = iw + 2 * b, vo = Math.max(0, .54 * W - ih - 3 * b) / 2, t = 2 * b + vo, d = b + vo, H = ih + d + t, S = 860, c = canvas(W * S, H * S), g = c.getContext('2d'), rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x * S, y * S, w * S, h * S, r * S); };
       rr(0, 0, W, H, .035); g.save(); g.clip(); g.fillStyle = 'rgba(247,250,255,.20)'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(255,255,255,.34)'; g.fillRect(0, 0, c.width, .082 * S);
       g.imageSmoothingQuality = 'high'; g.globalAlpha = .97; g.drawImage(m, b * S, t * S, iw * S, ih * S); g.globalAlpha = 1;
       /* perforácia a značky ako na skutočnej fólii */
       g.globalCompositeOperation = 'destination-out'; for (const q of [.14, .5, .86]) { rr(W * q - .032, .027, .064, .028, .014); g.fill(); } g.globalCompositeOperation = 'source-over';
       g.strokeStyle = 'rgba(60,70,104,.62)'; g.lineWidth = .0032 * S; const mk = (x, y, i, j) => { g.beginPath(); g.moveTo((x + i * .012) * S, y * S); g.lineTo((x + i * .044) * S, y * S); g.moveTo(x * S, (y + j * .012) * S); g.lineTo(x * S, (y + j * .044) * S); g.stroke(); };
       mk(b, t, -1, -1); mk(b + iw, t, 1, -1); mk(b, t + ih, -1, 1); mk(b + iw, t + ih, 1, 1);
-      [LOOK.lak2, LOOK.akcent, '#e7c37a', '#3d3f48', '#a9abb2'].forEach((q, i) => { g.fillStyle = q; g.beginPath(); g.arc((W / 2 - .06 + i * .03) * S, (t + ih + b / 2) * S, .0095 * S, 0, 7); g.fill(); });
+      [LOOK.lak2, LOOK.akcent, '#e7c37a', '#3d3f48', '#a9abb2'].forEach((q, i) => { g.fillStyle = q; g.beginPath(); g.arc((W / 2 - .06 + i * .03) * S, (H - b / 2) * S, .0095 * S, 0, 7); g.fill(); });
       const q = g.createLinearGradient(0, 0, c.width, c.height * .9);[[0, .0], [.22, .02], [.33, .17], [.4, .06], [.45, .12], [.52, 0], [1, 0]].forEach(([p, v]) => q.addColorStop(p, `rgba(255,255,255,${v})`)); g.fillStyle = q; g.fillRect(0, 0, c.width, c.height);
       g.restore(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .006 * S; rr(.003, .003, W - .006, H - .006, .033); g.stroke(); g.strokeStyle = 'rgba(120,130,160,.35)'; g.lineWidth = .0022 * S; rr(.001, .001, W - .002, H - .002, .035); g.stroke();
       this.tex && this.tex.dispose(); const x = (this.tex = texture(c)); this.mats.forEach(n => { n.map = x; n.needsUpdate = true; }); this.dep.map = x; this.dep.needsUpdate = true;
-      this.m = { iw, ih, b, t, W, H }; this.size(.5);
+      this.m = { iw, ih, d, t, W, H }; this.size(.5);
     }
     /* w = šírka samotného motívu v metroch; počiatok fólie je v strede motívu */
-    size(w) { const { iw, b, t, ih, W, H } = this.m, s = (this.s = w / iw); this.w = W * s; this.h = H * s; this.ox = 0; this.oy = (t - b) / 2 * s; }
+    size(w) { const { iw, d, t, W, H } = this.m, s = (this.s = w / iw); this.w = W * s; this.h = H * s; this.oy = (t - d) / 2 * s; }
     /* curl = odlepený roh vpravo dole, wrap = [polomer, k] ovinutie okolo zvislej osi, sag = prehnutie, peel = odliepanie */
     bend({ curl = 0, wrap = null, sag = 0, peel = 0 } = {}) {
       const p = this.geo.attributes.position, a = p.array, { w, h, oy } = this, n = Math.SQRT1_2, M = Math.min(w, h), rad = M * .11; let i = 0;
