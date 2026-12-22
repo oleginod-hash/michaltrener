@@ -111,7 +111,7 @@
       const M = this.mm(), o = this.o; M.rest(); if (this.cur === 'vysivanie') M.kit(this.prod === 'siltovka' ? null : this.prod === 'nasivka' ? 'nasivka' : null);
       o.tricko.pose(1); o.tricko.fl.value.x = 0; o.nasivka.rim.userData.arc = 1; o.banner.roll(0); o.banner.eyes(0); o.banner.printed(this.mode === 'vyber' ? 9 : 9); if (this.K) this.K.vesiak.quaternion.identity(); this.filmIdle();
     }
-    filmIdle() { const f = this.film; if (!f.m) { f.group.visible = false; return; } const F = this.filmHome(), big = F.big; f.size(big * f.m.iw / Math.max(f.m.iw, f.m.ih)); f.bend({ curl: .8, sag: .025 }); f.fade(1); put(f.group, F); f.group.translateY(-f.oy); }
+    filmIdle() { const f = this.film; if (!f.m) { f.group.visible = false; return; } f.tlac.value = 1; const F = this.filmHome(), big = F.big; f.size(big * f.m.iw / Math.max(f.m.iw, f.m.ih)); f.bend({ curl: .8, sag: .025 }); f.fade(1); put(f.group, F); f.group.translateY(-f.oy); }
     /* ---- zábery ---- */
     wide() { const v = this.cfg.v, q = this.phone ? this.sir || 1 : 1; return { at: V(v.at[0] - v.w * (q - 1) / 2, v.at[1], v.at[2]), az: 0, el: v.el, w: v.w * q, h: v.h }; }
     near(id = this.prod, fin = false) {
@@ -184,7 +184,7 @@
       }
       const q = { press: [2.1, 3.6], mug: [1.9, 3.6], print: [3.4, 10.4], sew: id === 'nasivka' ? [3.5, 10.6] : [2.0, 3.5] }[key]; this.marks = q.map(v => v / this.len); this.timeline(0);
     }
-    timeline(t) { this.layout(); for (const id in this.o) if (id !== this.prod) put(this.o[id].group, this.homeOf(id)); this['t_' + this.key](t); }
+    timeline(t) { this.layout(); for (const id in this.o) if (id !== this.prod) put(this.o[id].group, this.homeOf(id)); this.film.tlac.value = this.key === 'press' ? 1 - smooth(seg(t, 5, 6.6)) : this.key === 'mug' ? 1 - smooth(seg(t, 5.4, 7)) : 1; this['t_' + this.key](t); }
     cam(list, t) { const val = e => (typeof e[2] === 'function' ? e[2]() : e[2]); let a = list[0]; for (const b of list.slice(1)) { if (this.calm) { if (t >= b[0] - b[1] * .5) a = b; continue; } if (t <= b[0]) return void this.st.place(Stage.mix(val(a), val(b), smooth(seg(t, b[0] - b[1], b[0])))); a = b; } this.st.place(val(a)); }
     /* kamera ide s výrobkom medzi stolom a strojom */
     chase(w, h, dy = 0) { return () => { const g = this.obj().group.position, r = this.cfg; return { at: V(g.x, g.y + dy, g.z), az: (r.k[2] + r.m[2] + .34) / 2, el: .16, w: w * (this.phone ? .9 : 1.1), h: h * (this.phone ? .9 : 1.1) }; }; }

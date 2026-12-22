@@ -162,7 +162,11 @@
     constructor() {
       this.group = new T.Group(); this.geo = new T.PlaneGeometry(1, 1, NX, NY); this.tex = null; this.w = .3; this.h = .3;
       const mk = side => new T.MeshPhysicalMaterial({ transparent: true, roughness: .16, metalness: 0, side, depthWrite: false, envMapIntensity: 1.15, clearcoat: .6, clearcoatRoughness: .06 });
-      this.mats = [mk(T.BackSide), mk(T.FrontSide)]; this.meshes = this.mats.map((m, i) => { const o = new T.Mesh(this.geo, m); o.renderOrder = 6 + i; o.frustumCulled = false; this.group.add(o); return o; });
+      this.mats = [mk(T.BackSide), mk(T.FrontSide)];
+      /* po zalisovaní motív prejde do výrobku a na fólii ostane len jeho bledá stopa */
+      this.tlac = { value: 1 }; this.okno = { value: new T.Vector4(0, 0, 1, 1) };
+      this.mats.forEach(m => (m.onBeforeCompile = s => { s.uniforms.uTlac = this.tlac; s.uniforms.uOkno = this.okno; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTlac;uniform vec4 uOkno;').replace('#include <map_fragment>', '#include <map_fragment>\nvec2 qo=step(uOkno.xy,vMapUv)*step(vMapUv,uOkno.zw);float ko=qo.x*qo.y*(1.-uTlac);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,1.),ko*.5);diffuseColor.a*=1.-ko*.76;'); }));
+      this.meshes = this.mats.map((m, i) => { const o = new T.Mesh(this.geo, m); o.renderOrder = 6 + i; o.frustumCulled = false; this.group.add(o); return o; });
       const d = this.dep = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaTest: .45, side: T.DoubleSide }); this.meshes[1].castShadow = true; this.meshes[1].customDepthMaterial = d;
     }
     /* m = plátno s motívom, okraj je v pomere k väčšej strane */
@@ -178,7 +182,7 @@
       const q = g.createLinearGradient(0, 0, c.width, c.height * .9);[[0, .0], [.22, .02], [.33, .17], [.4, .06], [.45, .12], [.52, 0], [1, 0]].forEach(([p, v]) => q.addColorStop(p, `rgba(255,255,255,${v})`)); g.fillStyle = q; g.fillRect(0, 0, c.width, c.height);
       g.restore(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .006 * S; rr(.003, .003, W - .006, H - .006, .033); g.stroke(); g.strokeStyle = 'rgba(120,130,160,.35)'; g.lineWidth = .0022 * S; rr(.001, .001, W - .002, H - .002, .035); g.stroke();
       this.tex && this.tex.dispose(); const x = (this.tex = texture(c)); this.mats.forEach(n => { n.map = x; n.needsUpdate = true; }); this.dep.map = x; this.dep.needsUpdate = true;
-      this.m = { iw, ih, d, t, W, H }; this.size(.5);
+      this.m = { iw, ih, d, t, W, H }; this.okno.value.set(b / W, d / H, (b + iw) / W, (d + ih) / H); this.size(.5);
     }
     /* w = šírka samotného motívu v metroch; počiatok fólie je v strede motívu */
     size(w) { const { iw, d, t, W, H } = this.m, s = (this.s = w / iw); this.w = W * s; this.h = H * s; this.oy = (t - d) / 2 * s; }
