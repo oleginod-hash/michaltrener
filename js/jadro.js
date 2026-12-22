@@ -209,5 +209,7 @@
     /* bod v scéne → súradnice v pixeloch plátna */
     px(p) { const v = p.clone().project(this.cam); return [(v.x * .5 + .5) * this.w, (.5 - v.y * .5) * this.h, v.z]; }
   }
-  Object.assign(SS, { T, V, clamp, lerp, seg, smooth, ease, out, noise, rnd, canvas, texture, load, decode, mat, patch, build, ground, tx, Stage, LOOK, setLook, uSeed, slab, MAT });
+  /* rovnaké hranice ako v css/style.css: pás pod sebou, telefón naležato */
+  const UZKE = matchMedia('(max-width:959px),(max-height:500px)'), LEZI = matchMedia('(max-height:500px) and (min-width:560px)');
+  Object.assign(SS, { UZKE, LEZI, T, V, clamp, lerp, seg, smooth, ease, out, noise, rnd, canvas, texture, load, decode, mat, patch, build, ground, tx, Stage, LOOK, setLook, uSeed, slab, MAT });
 })();

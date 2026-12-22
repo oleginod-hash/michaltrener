@@ -14,7 +14,7 @@ Statický web bez inštalácie. Otvorte `index.html` v prehliadači alebo nahraj
 | Sublimácia | tričko, hrnček |
 | Výšivka | tričko (text), šiltovka, kruhová nášivka |
 
-Fotka sa spracuje iba v prehliadači, nikam sa neposiela. Kto má vypnuté animácie alebo nemá 3D, uvidí hotový kus bez pohybu alebo úvodný obrázok.
+Fotka sa spracuje iba v prehliadači, nikam sa neposiela. Kto má v systéme vypnuté animácie, uvidí výrobu bez pohybov kamery. Kde 3D nefunguje, ostane úvodný obrázok a odkaz na formulár.
 
 ## Farby
 

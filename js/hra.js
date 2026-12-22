@@ -69,7 +69,7 @@
 
   /* ---------- kroky ---------- */
   const vidno = () => {
-    const pred = ready && host.clientWidth < 760 && !calm.matches ? [...pas.children].map(d => d.offsetHeight) : null, t = druh() === 'text'; pas.dataset.krok = S.krok; root.dataset.krok = S.krok; const on = { vyber: 'vyber', miesto: t ? 'text' : 'foto', vyroba: 'vyroba', hotovo: 'hotovo' }[S.krok];
+    const pred = ready && SS.UZKE.matches && !calm.matches ? [...pas.children].map(d => d.offsetHeight) : null, t = druh() === 'text'; pas.dataset.krok = S.krok; root.dataset.krok = S.krok; const on = { vyber: 'vyber', miesto: t ? 'text' : 'foto', vyroba: 'vyroba', hotovo: 'hotovo' }[S.krok];
     $$('.d1 .k').forEach(k => (k.hidden = k.dataset.k !== on)); $$('.d2 .k').forEach(k => (k.hidden = k.dataset.k !== S.krok)); $$('.d3 .k').forEach(k => (k.hidden = k.dataset.k !== (S.krok === 'vyber' ? (ibaText() ? 'napis' : 'nahrat') : S.krok)));
     $('.spat').hidden = S.krok !== 'miesto'; $('.preskoc').hidden = S.krok !== 'vyroba'; const w = slova(); $('.start').textContent = w.start; $('.chcem').textContent = w.chcem; $$('.faza').forEach((f, i) => (f.textContent = w.f[i])); $('.ina').textContent = t ? 'Iný text' : 'Iná fotka';
     if (pred) [...pas.children].forEach((d, i) => { const h = d.offsetHeight; if (h !== pred[i] && d.animate) d.animate([{ height: pred[i] + 'px', minHeight: 0 }, { height: h + 'px', minHeight: 0 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); });
@@ -123,7 +123,7 @@
   const lom = (P, close) => { let d = '', open = false; P.forEach(p => { if (p[2] > .04) { d += (open ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); open = true; } else open = false; }); return d + (close && P.every(p => p[2] > .04) ? 'Z' : ''); };
   const obrys = () => {
     if (!D || !D.obj()) return; const ukaz = S.krok === 'miesto' && D.mode === 'miesto' && !D.st.tw && !D.jobs.size && !D.fly; ram.classList.toggle('on', ukaz); chyt.hidden = uchyt.hidden = !ukaz; if (!ukaz) return;
-    const b = D.box(), P = b.line; cesta.setAttribute('d', lom(P, true)); const v = P.filter(p => p[2] > .04), X = v.map(p => p[0]), Y = v.map(p => p[1]); if (!v.length) return; const W = D.st.w, x0 = clamp(Math.min(...X), 4, W - 4), x1 = clamp(Math.max(...X), 4, W - 4), y0 = Math.min(...Y), y1 = Math.max(...Y), mw = Math.max(0, 52 - (x1 - x0)) / 2, mh = Math.max(0, 52 - (y1 - y0)) / 2;
+    const b = D.box(druh() === 'text' ? 7 : 0), P = b.line; cesta.setAttribute('d', lom(P, true)); const v = P.filter(p => p[2] > .04), X = v.map(p => p[0]), Y = v.map(p => p[1]); if (!v.length) return; const W = D.st.w, x0 = clamp(Math.min(...X), 4, W - 4), x1 = clamp(Math.max(...X), 4, W - 4), y0 = Math.min(...Y), y1 = Math.max(...Y), mw = Math.max(0, 52 - (x1 - x0)) / 2, mh = Math.max(0, 52 - (y1 - y0)) / 2;
     chyt.style.cssText = `left:${x0 - mw}px;top:${y0 - mh}px;width:${x1 - x0 + 2 * mw}px;height:${y1 - y0 + 2 * mh}px`; const e = b.br[2] > .04 ? b.br : [x1, y1]; uchyt.style.transform = `translate(${clamp(e[0], 22, W - 22)}px,${e[1]}px)`;
     if (tah && tah.typ === 'posun') { const z = spec().zone, o = D.obj(), L = []; if (spec().round) for (let i = 0; i <= 40; i++) L.push([Math.cos(i / 40 * 6.283) * spec().round, Math.sin(i / 40 * 6.283) * spec().round]); else for (const [a, c] of [[0, 1], [1, 2], [2, 3], [3, 0]]) { const Q = [[z[0], z[3]], [z[2], z[3]], [z[2], z[1]], [z[0], z[1]]]; for (let i = 0; i < 10; i++) L.push([Q[a][0] + (Q[c][0] - Q[a][0]) * i / 10, Q[a][1] + (Q[c][1] - Q[a][1]) * i / 10]); } zona.setAttribute('d', lom(L.map(([x, y]) => { const s = o.at(x, y), p = D.st.px(s.p); return [p[0], p[1], s.n.dot(D.st.cam.position.clone().sub(s.p).normalize())]; }), true)); } else zona.setAttribute('d', '');
   };
@@ -166,10 +166,11 @@
 
   /* ---------- voľná plocha medzi nadpisom a pásom ---------- */
   const plocha = instant => {
-    if (!D) return; const h = host.getBoundingClientRect(), p = pas.getBoundingClientRect(), n = $('.nadpis').getBoundingClientRect(), z = $('.hlava').getBoundingClientRect(), zn = $('.znacka').getBoundingClientRect(), tel = h.width < 760, prac = S.krok !== 'vyber', top = (tel ? (prac ? zn.bottom + 4 : n.bottom + 4) : z.bottom) - h.top, bot = h.bottom - p.top + (tel ? 10 : 14) + (S.krok === 'miesto' && tel ? 30 : 0);
-    if (!prac) { const f = $('.nazov').getBoundingClientRect(), g = $('.pod').getBoundingClientRect(); D.text = [tel ? 12 : f.left - h.left, 0, 0, (tel ? f.bottom : g.bottom) - h.top]; }
-    D.area([tel ? 6 : 24, Math.max(0, top), tel ? 6 : 24, Math.max(0, bot)], instant);
+    if (!D) return; const h = host.getBoundingClientRect(), p = pas.getBoundingClientRect(), n = $('.nadpis').getBoundingClientRect(), z = $('.hlava').getBoundingClientRect(), zn = $('.znacka').getBoundingClientRect(), tel = SS.UZKE.matches, lezi = SS.LEZI.matches, prac = S.krok !== 'vyber', top = (tel ? (prac || lezi ? zn.bottom + 4 : n.bottom + 4) : z.bottom) - h.top, bot = lezi ? 12 : h.bottom - p.top + (tel ? 10 : 14) + (S.krok === 'miesto' && tel ? 30 : 0);
+    if (!prac) { const f = $('.nazov').getBoundingClientRect(), g = $('.pod').getBoundingClientRect(); D.text = [tel ? 12 : f.left - h.left, 0, 0, (lezi ? zn.bottom : tel ? f.bottom : g.bottom) - h.top]; }
+    D.area([tel ? 6 : 24, Math.max(0, top), lezi ? h.right - p.left + 8 : tel ? 6 : 24, Math.max(0, bot)], instant);
   };
+  const sadni = () => { const i = $('.nahrada'), a = i.naturalWidth / i.naturalHeight; if (!a || S.krok !== 'vyber' || S.stroj !== root.dataset.stroj) return; const c = getComputedStyle(i).objectPosition.split(' ').map(parseFloat), W = i.offsetWidth, H = i.offsetHeight, w = Math.min(W, H * a), h = w / a, [x, y, q] = D.zaber(), s = q / w; i.style.transform = `translate(${x - i.offsetLeft - W / 2 - s * (W - w) * (c[0] / 100 - .5)}px,${y - i.offsetTop - H / 2 - s * (H - h) * (c[1] / 100 - .5)}px) scale(${s})`; };
   new ResizeObserver(() => plocha(!ready)).observe(pas); addEventListener('resize', () => plocha(true));
 
   /* ---------- štart ---------- */
@@ -181,11 +182,11 @@
   const start = async () => {
     SS.setLook(VZHLAD[document.documentElement.dataset.farby] || {});
     nadpis(); vyrobky(); vidno(); if (!cv.getContext) throw 0; D = SS.hra = new SS.Rezia(host, cv); D.calm = calm.matches; calm.addEventListener('change', () => (D.calm = calm.matches)); plocha(true); D.onframe = obrys; D.onstat = (s, t) => { const m = D.marks || [.33, .66]; [[0, m[0]], [m[0], m[1]], [m[1], 1]].forEach(([a, b], i) => { const d = pas.children[i], k = clamp((t - a) / (b - a)); d.style.setProperty('--p', k.toFixed(3)); d.classList.toggle('ide', k > 0 && k < 1); d.classList.toggle('bolo', k >= 1); }); };
-    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); for (let n = 0; n !== S.stroj; ) { n = S.stroj; D.prod = vyr(); await D.machine(n); } D.prod = vyr(); await folia(); D.settle(); ready = true; plocha(true); requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('zije'); hotova(); }));
+    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); for (let n = 0; n !== S.stroj; ) { n = S.stroj; D.prod = vyr(); await D.machine(n); } D.prod = vyr(); await folia(); D.settle(); ready = true; plocha(true); sadni(); requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('zije'); hotova(); }));
     /* keď prehliadač uvoľní grafickú pamäť, ostane obrázok a scéna sa potom vráti */
     cv.addEventListener('webglcontextlost', () => root.classList.remove('zije')); cv.addEventListener('webglcontextrestored', () => { root.classList.add('zije'); D.wake(); });
     const dalej = () => { if (navigator.connection && navigator.connection.saveData) return; PORADIE.filter(n => n !== S.stroj).reduce((q, n) => q.then(() => SS.load(SS.PACK[n])), Promise.resolve()).catch(() => 0); }; window.requestIdleCallback ? requestIdleCallback(dalej, { timeout: 4000 }) : setTimeout(dalej, 2500);
   };
   SS.stav = S; SS.kroky = { stroj, vyrobok, umiestni, vyrob, spat, naMiesto, nahraj };
-  start().catch(e => { console.error(e); root.classList.add('bez3d'); root.classList.remove('caka'); pas.replaceChildren(); const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = 'Váš prehliadač nevie zobraziť 3D. <a href="#kontakt">Napíšte nám</a> a náhľad vám pripravíme.'; pas.append(p); });
+  start().catch(e => { console.error(e); root.classList.add('bez3d'); root.classList.remove('caka'); pas.replaceChildren(); const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = '<span>Váš prehliadač nevie zobraziť 3D. Pošlite nám správu a náhľad vám pripravíme.</span> <a class="lnk" href="#kontakt">Napísať správu</a>'; pas.append(p); });
 })();
