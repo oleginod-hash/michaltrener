@@ -62,7 +62,7 @@
   class Vys extends Stroj {
     rest() { this.kit(null); this.needle(1, 0); this.p.hlava.position.x = 0; this.p.ram.position.set(0, 0, 0); this.dis.set('', 0); }
     /* prípravok: doska s rámikom na tričko, kruhový rámik, držiak šiltovky */
-    kit(k) { const s = { tricko: ['doska', 'obruc'], nasivka: ['kruh', 'platno'], siltovka: ['drziak'] }; for (const [n, l] of Object.entries(s)) l.forEach(x => (this.p[x].visible = n === k)); this.k = k; }
+    kit(k) { const s = { tricko: ['doska', 'obruc'], nasivka: ['kruh', 'platno'], siltovka: ['drziak'] }; for (const [n, l] of Object.entries(s)) l.forEach(x => (this.p[x].visible = n === k)); this.p.kruh.position.set(0, ZS, NZ); this.p.platno.position.copy(this.p.kruh.position); this.k = k; }
     needle(up, y = 0) { this.p.ihla.position.y = y + up * .030; this.p.patka.position.y = y + up * .012; }
   }
   const KIND = { lis: Lis, tlac: Tlac, vys: Vys };
