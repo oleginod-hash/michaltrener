@@ -14,7 +14,7 @@
 <link rel="icon" href="img/ikona.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(h,f){h.classList.add('js');if(f)h.dataset.farby=f[1]})(document.documentElement,/[?&]farby=([abc])/.exec(location.search))</script>
 </head>
 <body>
 <a class="skok" href="#obsah">Preskočiť na služby</a>
@@ -40,7 +40,7 @@
   </div>
 
   <div class="scena">
-    <picture><source media="(max-width:759px)" srcset="img/uvod-m.webp"><img class="nahrada" src="img/uvod-d.webp" alt="Tepelný lis, stojan s tričkom a stôl s hrnčekom, šiltovkou a nášivkou" width="1440" height="900" fetchpriority="high"></picture>
+    <picture><source media="(max-width:759px)" srcset="img/uvod-m.webp"><img class="nahrada" src="img/uvod-d.webp" alt="Tepelný lis, stojan s tričkom a stôl s hrnčekom, šiltovkou a nášivkou" width="2000" height="788" fetchpriority="high"></picture>
     <canvas id="platno" aria-hidden="true"></canvas>
     <svg id="ramik" aria-hidden="true"><path class="zona"/><path class="obrys"/></svg>
     <div id="chytac" tabindex="0" role="group" aria-label="Motív na výrobku. Šípkami ho posuniete, klávesmi plus a mínus zmeníte veľkosť." hidden></div>
@@ -232,8 +232,8 @@
       <figure class="cele" id="nahlad" hidden><img alt="Váš návrh z ukážky" width="280" height="210"><figcaption>Váš návrh z ukážky. Fotku si vypýtame v odpovedi.</figcaption></figure>
       <label>Meno<input name="meno" autocomplete="given-name"></label>
       <label>Priezvisko<input name="priezvisko" autocomplete="family-name"></label>
-      <label class="cele">Email (povinné)<input type="email" name="email" autocomplete="email" required></label>
-      <label class="cele">Správa (povinné)<textarea name="sprava" id="sprava" rows="5" required></textarea></label>
+      <label class="cele">E-mail (povinný)<input type="email" name="email" autocomplete="email" required></label>
+      <label class="cele">Správa (povinná)<textarea name="sprava" id="sprava" rows="5" required></textarea></label>
       <div class="cele odosli"><button class="tl" type="submit">Vyžiadať ponuku <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button><p class="odpoved" role="status"></p></div>
     </form>
     <div class="kus k2">

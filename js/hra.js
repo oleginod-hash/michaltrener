@@ -24,7 +24,7 @@
   const FARBY = [['Modrá', '#46527c'], ['Marhuľová', '#d07c4d'], ['Čierna', '#2b2d33'], ['Červená', '#b5443a'], ['Zelená', '#4d7a5c'], ['Zlatá', '#bd8f34']];
 
   const S = { stroj: root.dataset.stroj || 'sublimacia', prod: { bannery: 'banner', sublimacia: 'tricko', vysivanie: 'tricko' }, krok: 'vyber', druh: 'foto', foto: null, text: 'Vaše logo', pismo: 0, farba: 0, miesto: 0, cm: 20, x: 0, y: 0, side: 1, ar: 1 };
-  let D = null, ready = false, cur = null, seq = 0;
+  let D = null, ready = false, cur = null, seq = 0, hotova; const pripravene = new Promise(ok => (hotova = ok));
   const vyr = () => S.prod[S.stroj], ibaText = () => S.stroj === 'vysivanie' && vyr() === 'tricko', druh = () => (ibaText() ? 'text' : S.druh), slova = () => SLOVA[S.stroj + ' ' + vyr()], spec = () => SS.VYROBKY[ibaText() ? 'tricko_text' : vyr()];
 
   /* ---------- motív ---------- */
@@ -83,16 +83,16 @@
   const miesta = () => { $('.miesta').replaceChildren(...spec().places.map((m, i) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = m.n; e.onclick = () => naMiesto(i); return e; })); };
   const nadpis = () => { const s = STROJE[S.stroj]; $('.nazov').textContent = s.n; $('.m-stroj').textContent = s.n; $('.veta-stroja').textContent = s.veta; const a = $('.viac'); a.textContent = s.viac; a.href = '#' + S.stroj; root.dataset.stroj = S.stroj; };
   const folia = async () => { S.miesto = 0; S.rez = 0; const k = S.miesto; S.miesto = null; await motiv(); S.miesto = k; D.motif(S.platno, null); };
-  const vyrobok = async id => { if (S.krok !== 'vyber') return; S.prod[S.stroj] = id; vyrobky(); vidno(); if (D) { D.product(id); await folia(); } };
+  const vyrobok = async id => { if (S.krok !== 'vyber') return; S.prod[S.stroj] = id; vyrobky(); vidno(); if (ready) { D.product(id); await folia(); } };
   let chod = Promise.resolve();
   const stroj = async (n, p) => {
-    if (S.krok !== 'vyber') return; if (n === S.stroj) { if (p && p !== vyr()) vyrobok(p); return; } if (p) S.prod[n] = p; S.stroj = n; nadpis(); vyrobky(); vidno(); hlas(STROJE[n].n); document.dispatchEvent(new CustomEvent('stroj', { detail: n })); if (!D) return;
+    if (S.krok !== 'vyber') return; if (n === S.stroj) { if (p && p !== vyr()) vyrobok(p); return; } if (p) S.prod[n] = p; S.stroj = n; nadpis(); vyrobky(); vidno(); hlas(STROJE[n].n); document.dispatchEvent(new CustomEvent('stroj', { detail: n })); if (!ready) return;
     const ja = (stroj.n = (stroj.n || 0) + 1); D.prod = vyr(); await folia(); if (ja !== stroj.n) return; chod = chod.catch(() => 0).then(() => (S.stroj === n ? D.machine(n) : 0)); return chod;
   };
   const posun = d => stroj(PORADIE[(PORADIE.indexOf(S.stroj) + d + 3) % 3]);
 
   const umiestni = async (typ) => {
-    if (!D || S.krok === 'vyroba') return; if (typ) S.druh = typ; root.classList.add('caka'); await new Promise(r => setTimeout(r, 30)); await chod;
+    if (S.krok === 'vyroba') return; if (typ) S.druh = typ; root.classList.add('caka'); if (!ready) { hlas('Pripravujeme stroj.'); await pripravene; } await new Promise(r => setTimeout(r, 30)); await chod;
     try { const s = spec(), m = s.places[0], bol = S.krok; S.miesto = 0; S.side = m.side || 1; S.x = m.x; S.y = m.y; S.rez = -1; await motiv(); D.prod = vyr(); const [lo, hi] = hranice(); S.cm = clamp(m.cm, lo, hi); S.krok = 'miesto'; miesta(); vidno(); D.obj().kept = false; D.motif(S.platno, sew()); if (bol !== 'miesto') { const { w, h } = rozmer(); drz(); D.obj().set({ x: S.x, y: S.y, w, h }, S.side); D.step('miesto'); } poloz(); D.dress(); hlas(`${slova().f ? SS.VYROBKY[vyr()].n : ''}: vyberte miesto a veľkosť.`); fokus('.start'); }
     finally { root.classList.remove('caka'); }
   };
@@ -173,11 +173,19 @@
   new ResizeObserver(() => plocha(!ready)).observe(pas); addEventListener('resize', () => plocha(true));
 
   /* ---------- štart ---------- */
+  /* farby výrobkov a strojov k farebnej nálade stránky (data-farby na <html>); A je základ */
+  const VZHLAD = {
+    b: { lak2: '#4a5c8c', akcent: '#e2a283', latkaB: '#5a6d9e', nitB: '#a3b1d2', lem: '#5a6d9e', tien: '#3f4d6e' },
+    c: { lak2: '#3b4260', akcent: '#c4825c', latkaB: '#3b4260', nitB: '#8d93ab', lem: '#bd7a55', drevo: '#f4e4cf', tien: '#54402a' }
+  };
   const start = async () => {
+    SS.setLook(VZHLAD[document.documentElement.dataset.farby] || {});
     nadpis(); vyrobky(); vidno(); if (!cv.getContext) throw 0; D = SS.hra = new SS.Rezia(host, cv); D.calm = calm.matches; calm.addEventListener('change', () => (D.calm = calm.matches)); plocha(true); D.onframe = obrys; D.onstat = (s, t) => { const m = D.marks || [.33, .66]; [[0, m[0]], [m[0], m[1]], [m[1], 1]].forEach(([a, b], i) => { const d = pas.children[i], k = clamp((t - a) / (b - a)); d.style.setProperty('--p', k.toFixed(3)); d.classList.toggle('ide', k > 0 && k < 1); d.classList.toggle('bolo', k >= 1); }); };
-    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); await D.machine(S.stroj); await folia(); D.settle(); ready = true; plocha(true); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('zije')));
+    D.prod = vyr(); await D.init(); await Promise.all([motiv(), document.fonts ? document.fonts.load('600 40px Text') : 0]); for (let n = 0; n !== S.stroj; ) { n = S.stroj; D.prod = vyr(); await D.machine(n); } D.prod = vyr(); await folia(); D.settle(); ready = true; plocha(true); requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('zije'); hotova(); }));
+    /* keď prehliadač uvoľní grafickú pamäť, ostane obrázok a scéna sa potom vráti */
+    cv.addEventListener('webglcontextlost', () => root.classList.remove('zije')); cv.addEventListener('webglcontextrestored', () => { root.classList.add('zije'); D.wake(); });
     const dalej = () => { if (navigator.connection && navigator.connection.saveData) return; PORADIE.filter(n => n !== S.stroj).reduce((q, n) => q.then(() => SS.load(SS.PACK[n])), Promise.resolve()).catch(() => 0); }; window.requestIdleCallback ? requestIdleCallback(dalej, { timeout: 4000 }) : setTimeout(dalej, 2500);
   };
   SS.stav = S; SS.kroky = { stroj, vyrobok, umiestni, vyrob, spat, naMiesto, nahraj };
-  start().catch(e => { console.error(e); root.classList.add('bez3d'); pas.replaceChildren(); const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = 'Váš prehliadač nevie zobraziť 3D. <a href="#kontakt">Napíšte nám</a> a náhľad vám pripravíme.'; pas.append(p); });
+  start().catch(e => { console.error(e); root.classList.add('bez3d'); root.classList.remove('caka'); pas.replaceChildren(); const p = document.createElement('p'); p.className = 'nahradny'; p.innerHTML = 'Váš prehliadač nevie zobraziť 3D. <a href="#kontakt">Napíšte nám</a> a náhľad vám pripravíme.'; pas.append(p); });
 })();

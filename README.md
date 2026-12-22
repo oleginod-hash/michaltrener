@@ -2,38 +2,42 @@
 
 Statický web bez inštalácie. Otvorte `index.html` v prehliadači alebo nahrajte celý priečinok na hosting.
 
-## Ako to funguje
+## Mini-hra na úvode
 
-Úvod je výber stroja ako výber postavy v hre: vľavo fólia s fotkou, v strede stroj, vpravo výrobok.
-
-1. Návštevník prepína stroje šípkami, klávesnicou, dlaždicami alebo potiahnutím prsta.
-2. Vyberie si výrobok a nahrá fotku. Výrobok ide do stroja, z boku priletí fólia s fotkou, stroj pracuje a vyjde hotový kus.
-3. Tlačidlo **Vybrať** posunie stránku na sekciu daného stroja a informácie sa pod ňou postupne rozbalia.
+1. **Stroj, výrobok, fotka.** Pás dole má tri dieliky, ktoré do seba zapadajú. Návštevník vyberie stroj a výrobok a nahrá fotku. Pri výšivke na tričko píše iba text.
+2. **Miesto a veľkosť.** Motív sa dá položiť na pripravené miesto, ťahať prstom alebo myšou a zväčšiť posuvníkom, rohom či dvoma prstami. Funguje aj klávesnica: šípky, `+` a `−`.
+3. **Výroba.** Stroj motív vyrobí a ukáže hotový kus. Tlačidlo „Chcem takýto…“ prenesie náhľad, miesto a veľkosť do formulára.
 
 | Stroj | Výrobky |
 | --- | --- |
-| Tlačiareň (Bannery) | banner, tapeta, nálepka |
-| Hot press (Sublimácia) | tričko, taška, zápisník |
-| Vyšívací stroj (Výšivka) | šiltovka, mikina, nášivka |
+| Bannery | banner |
+| Sublimácia | tričko, hrnček |
+| Výšivka | tričko (text), šiltovka, kruhová nášivka |
 
-Fotka sa spracuje iba v prehliadači, nikam sa neposiela.
+Fotka sa spracuje iba v prehliadači, nikam sa neposiela. Kto má vypnuté animácie alebo nemá 3D, uvidí hotový kus bez pohybu alebo úvodný obrázok.
+
+## Farby
+
+Tri nálady: **A Ranné svetlo** (predvolená), **B Hmla**, **C Dielňa**. Prepína ich `data-farby` na značke `<html>` v `index.html` aj `ochrana-osobnych-udajov.html`: `a`, `b` alebo `c`. Vyskúšať sa dajú aj v adrese, napríklad `index.html?farby=b`.
 
 ## Čo treba doplniť pred spustením
 
-- **Telefón:** `123-456-7890` je zástupné číslo. Je v `index.html` a `ochrana-osobnych-udajov.html`.
+- **Telefón:** `123-456-7890` je zástupné číslo. Je v `index.html` a `ochrana-osobnych-udajov.html`, vždy v texte aj v odkaze `tel:`.
 - **Formulár:** v `index.html` pri `id="objednavka-form"` vložte do `data-endpoint` adresu služby, ktorá správu pošle na váš e-mail (napr. Formspree, Web3Forms alebo webhook z n8n). Kým je prázdna, formulár správu neodošle a povie to návštevníkovi.
 - **Ochrana osobných údajov:** doplňte obchodné meno a IČO a nechajte si text skontrolovať.
-- **Displej lisu:** 200 °C a 45 s sú ukážkové hodnoty. Menia sa v `js/press.js`.
+- **Obrázok pri zdieľaní:** po nasadení zmeňte v `index.html` pri `og:image` adresu na celú, napríklad `https://vasa-domena.sk/img/og.jpg`.
+- **Fotky:** obrázky v `img/` sú počítačové vizualizácie. Keď budete mať vlastné fotky, uložte ich pod rovnakým názvom a v rovnakom pomere strán.
+
+## Logo
+
+Priečinok `logo/`: farebné, jednofarebné, biele a na tmavý podklad (SVG, PNG), tlačové PDF, samostatný znak a verzia so stehmi pre výšivku.
 
 ## Súbory
 
-- `index.html` – celá stránka, `ochrana-osobnych-udajov.html` – ochrana údajov
-- `css/style.css` – vzhľad, farby sú hore v `:root`
-- `js/app.js` – výber stroja, fotka, rozbaľovanie sekcií
-- `js/site.js` – menu, mapa, formulár
-- `js/stage.js` – 3D scéna, svetlo, kamera, fólia
-- `js/press.js`, `js/printer.js`, `js/embroidery.js`, `js/textile.js` – stroje a výrobky
-- `tools/stills.html` – pomocná stránka, z ktorej vznikli obrázky v `img/`
-- `vendor/three.min.js` – knižnica three.js (MIT), `fonts/` – písma Big Shoulders a Instrument Sans (OFL)
-
-Farby: jemná oranžová `#F39A66`, kobaltová `#24389C`, atramentová `#17246B`, biela `#FFF6EF`.
+- `index.html`, `ochrana-osobnych-udajov.html` – stránky
+- `css/style.css` – vzhľad, farby sú hore v `:root` a v `[data-farby]`
+- `js/hra.js` – kroky mini-hry, umiestnenie motívu, prenos do formulára
+- `js/site.js` – menu, rozbaľovanie sekcií, mapa, formulár
+- `js/jadro.js` – vykresľovanie, svetlo, materiály; `js/stroje.js` – stroje a priebeh výroby; `js/vyrobky.js` – výrobky a fólia; `js/stehy.js` – výpočet stehov
+- `js/modely/` – 3D modely strojov, načítajú sa až keď ich treba
+- `vendor/three.min.js` – knižnica three.js (MIT), `fonts/` – písma s licenciou OFL

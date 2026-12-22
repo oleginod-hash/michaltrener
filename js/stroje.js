@@ -12,9 +12,9 @@
   const TH = .74, RZ = -.40, BT = .80, ZS = 1.02, NZ = .30, ZP = .93;
   /* m = stroj, k = stôl so stojanom: x, z, natočenie; f = najväčšia veľkosť fólie v metroch; v = záber */
   const LAY = {
-    sublimacia: { d: { m: [-.40, 0, -.5], k: [1.38, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .14, w: 4.72, h: 1.86 } }, m: { m: [-.76, 0, -.5], k: [.84, -.05, -.2], f: .82, v: { at: [.10, .93, 0], el: .15, w: 3.3, h: 1.98 } } },
-    bannery: { d: { m: [-.66, 0, -.5], k: [1.64, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .15, w: 5.45, h: 1.9 } }, m: { m: [-.92, 0, -.86], k: [.98, -.1, -.2], f: .92, v: { at: [.05, .96, 0], el: .17, w: 3.78, h: 2.0 } } },
-    vysivanie: { d: { m: [-.42, 0, -.5], k: [1.22, 0, -.2], f: .50, v: { at: [.08, .96, 0], el: .13, w: 4.4, h: 2.08 } }, m: { m: [-.62, 0, -.5], k: [.76, -.05, -.2], f: .74, v: { at: [.11, .99, 0], el: .14, w: 3.06, h: 2.1 } } }
+    sublimacia: { d: { m: [-.40, 0, -.5], k: [1.38, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .14, w: 4.72, h: 1.86 } }, m: { m: [-.76, 0, -.5], k: [.84, -.05, -.2], f: 1.15, v: { at: [.10, .93, 0], el: .15, w: 3.3, h: 1.98 } } },
+    bannery: { d: { m: [-.66, 0, -.5], k: [1.64, 0, -.2], f: .52, v: { at: [.02, .84, 0], el: .15, w: 5.45, h: 1.9 } }, m: { m: [-.92, 0, -.86], k: [.98, -.1, -.2], f: 1.2, v: { at: [.05, .96, 0], el: .17, w: 3.78, h: 2.0 } } },
+    vysivanie: { d: { m: [-.42, 0, -.5], k: [1.22, 0, -.2], f: .50, v: { at: [.08, .96, 0], el: .13, w: 4.4, h: 2.08 } }, m: { m: [-.62, 0, -.5], k: [.76, -.05, -.2], f: 1.0, v: { at: [.11, .99, 0], el: .14, w: 3.06, h: 2.1 } } }
   };
   const PACK = { sublimacia: 'lis', bannery: 'tlac', vysivanie: 'vys' };
   /* pôdorysy v súradniciach stroja a kútika, podľa nich sa stráži, že sa nič neprelína */
@@ -27,7 +27,7 @@
   const VYROBKY = {
     tricko: { n: 'Tričko', zone: [-.17, -.13, .17, .235], cm: [6, 32], places: [{ n: 'Stred', d: 'stred hrude', x: 0, y: .115, cm: 22 }, { n: 'Ľavá hruď', x: .085, y: .165, cm: 9 }, { n: 'Celý predok', x: 0, y: .045, cm: 30 }, { n: 'Chrbát', x: 0, y: .13, cm: 28, side: -1 }] },
     tricko_text: { n: 'Tričko', zone: [-.16, -.02, .16, .235], cm: [5, 25], maxH: 14, places: [{ n: 'Ľavá hruď', x: .085, y: .165, cm: 9 }, { n: 'Stred', d: 'stred hrude', x: 0, y: .145, cm: 22 }, { n: 'Pravá hruď', x: -.085, y: .165, cm: 9 }] },
-    hrncek: { n: 'Hrnček', zone: [-.118, .0125, .118, MH - .0085], cm: [3, 17.4], places: [{ n: 'Oproti uchu', x: 0, y: MH * .51, cm: 7.5 }, { n: 'Vedľa ucha', x: .058, y: MH * .51, cm: 6.5 }, { n: 'Dookola', x: 0, y: MH * .51, cm: 17.4, pas: 1 }] },
+    hrncek: { n: 'Hrnček', zone: [-.118, .0125, .118, MH - .0085], cm: [3, 17.4], places: [{ n: 'Vedľa ucha', x: .066, y: MH * .51, cm: 7.5 }, { n: 'Oproti uchu', x: 0, y: MH * .51, cm: 7.5 }, { n: 'Dookola', x: 0, y: MH * .51, cm: 17.4, pas: 1 }] },
     banner: { n: 'Banner', zone: [-BW / 2, 0, BW / 2, BL], cm: [25, 130], places: [{ n: 'Celá plocha', x: 0, y: BL / 2, cm: 130, cover: 1 }, { n: 'Stred', x: 0, y: BL / 2, cm: 85 }, { n: 'Vľavo', x: -.30, y: BL / 2, cm: 55 }, { n: 'Vpravo', x: .30, y: BL / 2, cm: 55 }] },
     siltovka: { n: 'Šiltovka', zone: [-.074, .012, .074, .083], cm: [3, 12], maxH: 5.8, places: [{ n: 'Stred', x: 0, y: .047, cm: 7 }, { n: 'Vľavo', x: .040, y: .040, cm: 4 }, { n: 'Vpravo', x: -.040, y: .040, cm: 4 }] },
     nasivka: { n: 'Nášivka', round: PR - .0092, zone: [-PR, -PR, PR, PR], cm: [2.5, 6.9], places: [{ n: 'Celá plocha', x: 0, y: 0, cm: 6.9, fill: 1 }, { n: 'Stred', x: 0, y: 0, cm: 4.6 }] }
@@ -92,9 +92,9 @@
       if (this.fh) return this.fh; const st = this.st, v0 = st.view, sl = this.slide, kf = this.kfrom; this.slide = 0; this.kfrom = null; this.layout(); const safe = st.safe; if (this.safeT) st.safe = this.safeT; st.place(this.wide());
       const M = this.M.matrixWorld, B = OBJEM[PACK[this.cur]].map(([a, b, c, d, e, f]) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < 8; i++) { const q = st.px(V(i & 1 ? b : a, i & 2 ? d : c, i & 4 ? f : e).applyMatrix4(M)); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } return [x0, y0, x1, y1]; });
       const c0 = V(this.M.position.x, 1, this.M.position.z + .15), ppm = Math.abs(st.px(c0.clone().add(V(0, .5, 0)))[1] - st.px(c0.clone().sub(V(0, .5, 0)))[1]), m = this.film.m || { W: 1.15, H: 1.2, iw: 1, ih: 1 }, big = Math.max(m.iw, m.ih), t = this.text || [16, 0, 200, 100], g = this.phone ? 7 : 20, lim = (B[0][0] + B[0][2]) / 2, max = this.cfg.f * ppm / big, bot = st.h - st.safe[3] - 8; let best = null;
-      for (let y = t[3] + g * .7; y < bot - 24; y += 4) for (let k = max; k > 14; k *= .94) { const h = m.H * k, w = m.W * k; if (y + h > bot) continue; let x = lim; for (const b of B) if (b[1] < y + h + g * .5 && b[3] > y - g * .5) x = Math.min(x, b[0] - g); if (x - t[0] < w) continue; const mid = Math.abs(y + h / 2 - st.h * .42) / st.h, sc = k * (1 - mid * .25); if (!best || sc > best.sc) best = { sc, k, x: t[0] + (x - t[0] - w) * (this.phone ? .3 : .5) + w / 2, y: y + h / 2 }; break; }
+      for (let y = t[3] + g * .7; y < bot - 24; y += 4) for (let k = max; k > 14; k *= .94) { const h = m.H * k, w = m.W * k; if (y + h > bot) continue; let x = lim; for (const b of B) if (b[1] < y + h + g && b[3] > y - g) x = Math.min(x, b[0] - g); if (x - t[0] < w) continue; const mid = Math.abs(y + h / 2 - st.h * .42) / st.h, sc = k * (1 - mid * .25); if (!best || sc > best.sc) best = { sc, k, x: t[0] + (x - t[0] - w) * (this.phone ? .3 : .5) + w / 2, y: y + h / 2 }; break; }
       if (!best) best = { k: 14, x: t[0] + 16, y: t[3] + 20 }; const d = V((best.x / st.w) * 2 - 1, 1 - (best.y / st.h) * 2, .5).unproject(st.cam).sub(st.cam.position).normalize(), fw = V(0, 0, -1).applyQuaternion(st.cam.quaternion), D = c0.clone().sub(st.cam.position).dot(fw) / d.dot(fw), p = st.cam.position.clone().addScaledVector(d, D);
-      this.fh = { ...P(p, Q(0, .16, 0)), big: best.k * big / ppm }; st.safe = safe; this.slide = sl; this.kfrom = kf; this.layout(); if (v0) st.place(v0); return this.fh;
+      this.fh = { ...P(p, Q(0, .16, 0)), big: best.k * big / ppm, px: best.k * m.iw }; st.safe = safe; this.slide = sl; this.kfrom = kf; this.layout(); if (v0) st.place(v0); return this.fh;
     }
     layout() {
       const c = this.cfg, x = this.slide || 0; this.M.position.set(c.m[0] + x, 0, c.m[1]); this.M.rotation.y = c.m[2]; const k = this.kfrom ? this.kfrom.map((v, i) => lerp(v, c.k[i], this.kt)) : c.k; this.C.position.set(k[0], 0, k[1]); this.C.rotation.y = k[2]; this.C.updateMatrixWorld(true); this.M.updateMatrixWorld(true);
@@ -113,10 +113,10 @@
     }
     filmIdle() { const f = this.film; if (!f.m) { f.group.visible = false; return; } const F = this.filmHome(), big = F.big; f.size(big * f.m.iw / Math.max(f.m.iw, f.m.ih)); f.bend({ curl: .8, sag: .025 }); f.fade(1); put(f.group, F); f.group.translateY(-f.oy); }
     /* ---- zábery ---- */
-    wide() { const v = this.cfg.v; return { at: V(...v.at), az: 0, el: v.el, w: v.w, h: v.h }; }
+    wide() { const v = this.cfg.v, q = this.phone ? this.sir || 1 : 1; return { at: V(v.at[0] - v.w * (q - 1) / 2, v.at[1], v.at[2]), az: 0, el: v.el, w: v.w * q, h: v.h }; }
     near(id = this.prod, fin = false) {
       const ry = this.cfg.k[2], h = this.homeOf(id), o = this.o[id], s = this.phone ? 1 : 1.12, u = o.pos;
-      if (id === 'tricko') { if (this.cur === 'vysivanie') { if (!fin) return { at: h.p.clone().add(V(0, .115, 0)), az: ry, el: .045, w: .50 * s, h: .43 * s }; const c = o.at(u.x, u.y).p, w = clamp(u.w * 1.9, .21, .5); return { at: c.add(V(0, .018, 0)), az: ry + (u.x > 0 ? -.16 : .14), el: .06, w, h: w * (this.phone ? 1.15 : .95) }; } return this.phone ? { at: h.p.clone().add(V(0, .020, 0)), az: ry, el: .045, w: .86, h: 1.03 } : { at: h.p.clone().add(V(0, .045, 0)), az: ry, el: .045, w: .92, h: 1.10 }; }
+      if (id === 'tricko') { if (this.cur === 'vysivanie') { if (!fin) return { at: h.p.clone().add(V(0, .115, 0)), az: ry, el: .045, w: .50 * s, h: .43 * s }; const c = o.at(u.x, u.y).p, w = clamp(u.w * 1.9, .21, .5); return { at: c.add(V(0, .018, 0)), az: ry + (u.x > 0 ? -.16 : .14), el: .06, w, h: w * (this.phone ? 1.15 : .74) }; } return this.phone ? { at: h.p.clone().add(V(0, .020, 0)), az: ry, el: .045, w: .86, h: 1.03 } : { at: h.p.clone().add(V(0, .045, 0)), az: ry, el: .045, w: .92, h: 1.10 }; }
       if (id === 'banner') { const p = this.showP().p; return { at: p.clone().add(V(0, -BL / 2 + (fin ? .0 : -.03), 0)), az: this.cfg.m[2] * .35, el: .05, w: 1.5 * s, h: (fin ? 1.12 : 1.16) * s }; }
       const y = id === 'hrncek' ? MH / 2 : id === 'siltovka' ? .040 : 0; return { at: h.p.clone().add(V(0, y, 0)), az: ry + (id === 'siltovka' ? .30 : 0), el: id === 'siltovka' ? .12 : .16, w: (id === 'nasivka' ? .18 : id === 'siltovka' ? .25 : .19) * s, h: (id === 'nasivka' ? .16 : id === 'siltovka' ? .22 : .17) * s };
     }
@@ -130,22 +130,26 @@
 
     /* voľná plocha medzi ovládaním, prechádza plynulo */
     area(s, now) {
-      /* na telefóne scéna sedí nižšie, nad strojom ostane miesto pre fóliu */
-      if (this.phone && this.mode === 'vyber' && this.cur) { const v = this.cfg.v, w = this.st.w - s[0] - s[2], n = v.h * w / v.w, x = this.st.h - s[1] - s[3] - n; if (x > 0) s = [s[0], s[1] + x * .86, s[2], s[3]]; }
-      this.safeT = s; this.fh = null; if (this.mode === 'vyber' && this.cur && !this.slide && !this.kfrom) this.filmIdle(); if (now || this.calm || !this.cur) { this.st.safe = s.slice(); if (this.cur) this.st.touch(); } this.wake(); }
+      this.s0 = s; const volno = this.mode === 'vyber' && this.cur && !this.slide && !this.kfrom, q = this.sir; if (this.mode === 'vyber' && this.cur) this.rozsir(); else { this.safeT = s; this.fh = null; }
+      if (volno) { this.filmIdle(); if (q !== this.sir) this.st.go(this.view(), now || this.calm ? 0 : .5); } if (now || this.calm || !this.cur) { this.st.safe = this.safeT.slice(); if (this.cur) this.st.touch(); } this.wake();
+    }
+    /* na telefóne scéna sedí nižšie, nad strojom ostane miesto pre fóliu */
+    pole(s) { if (!this.phone) return s; const v = this.cfg.v, w = this.st.w - s[0] - s[2], n = v.h * w / v.w / this.sir, x = this.st.h - s[1] - s[3] - n; return x > 0 ? [s[0], s[1] + x * .86, s[2], s[3]] : s; }
+    /* na nízkom displeji scéna kúsok ustúpi doprava, aby sa vedľa stroja zmestila čitateľná fólia */
+    rozsir() { if (!this.s0) return; for (this.sir = 1; ; this.sir += .05) { this.safeT = this.pole(this.s0); this.fh = null; if (this.filmHome().px >= 56 || this.sir > 1.24 || !this.phone) return; } }
     /* ---- prechody ---- */
     tween(dur, f, delay = 0) { return new Promise(ok => { const j = { t: -delay, d: this.calm ? Math.min(dur, .01) : dur, f, ok }; this.jobs.add(j); this.wake(); }); }
     async machine(name) {
       if (!this.m[name]) { const pack = await load(PACK[name]); if (!this.m[name]) { const s = new KIND[PACK[name]](name, pack); s.group.visible = false; this.M.add(s.group); this.m[name] = s; } }
       const old = this.cur && this.mm(); if (old === this.m[name]) { this.settle(); return; } const from = this.cur && [this.C.position.x, this.C.position.z, this.C.rotation.y], v0 = this.st.view; this.want = name;
       if (old && !this.calm) { await this.tween(.5, k => { this.slide = -3.6 * k * k; this.layout(); this.free(); }); if (this.want !== name) return; }
-      if (old) old.group.visible = false; this.cur = name; const s = this.mm(); s.group.visible = true; this.kfrom = from || null; this.kt = 0; this.slide = old && !this.calm ? -3.6 : 0; this.fh = null; this.layout(); this.free(); this.rest(); const v1 = this.view();
+      if (old) old.group.visible = false; this.cur = name; const s = this.mm(); s.group.visible = true; this.kfrom = from || null; this.kt = 0; this.slide = old && !this.calm ? -3.6 : 0; this.fh = null; this.layout(); this.free(); if (this.mode === 'vyber') this.rozsir(); this.rest(); const v1 = this.view();
       if (!old) { this.settle(); return; } this.st.view = v0; this.st.go(v1, this.calm ? 0 : 1.0);
       await this.tween(.85, k => { this.slide = -3.6 * (1 - out(k)); this.kt = ease(k); this.layout(); this.free(); this.filmIdle(); }); this.kfrom = null; this.slide = 0; this.layout(); this.free();
     }
     product(id) { this.prod = id; if (this.mode === 'vyber') { if (this.cur === 'vysivanie') this.rest(); this.tween(.55, k => { this.nudge = { id, k: Math.sin(k * Math.PI) }; this.free(); }).then(() => { this.nudge = null; this.free(); this.st.touch(); }); } }
     /* motív: plátno, prípadne výšivka {tex, nit, ord, path, colors} */
-    motif(cv, sew) { this.cv = cv; this.sew = sew || null; this.film.art(cv); this.fh = null; this.ptex && this.ptex.dispose(); const t = (this.ptex = texture(cv)); t.generateMipmaps = true; if (this.mode === 'vyber') this.filmIdle(); this.dress(); }
+    motif(cv, sew) { this.cv = cv; this.sew = sew || null; this.film.art(cv); this.fh = null; this.ptex && this.ptex.dispose(); const t = (this.ptex = texture(cv)); t.generateMipmaps = true; if (this.mode === 'vyber') { const q = this.sir; if (this.cur) this.rozsir(); this.filmIdle(); if (this.cur && q !== this.sir && !this.slide && !this.kfrom) this.st.go(this.view(), this.calm ? 0 : .6); } this.dress(); }
     dress() { for (const id in this.o) { const o = this.o[id]; if (id !== this.prod || this.mode === 'vyber') { if (!o.kept) o.ink(0); } } const o = this.obj(); if (!o || this.mode === 'vyber') { this.st.touch(); this.wake(); return; } o.art(this.sew ? this.sew.tex : this.ptex, this.sew); o.ink(1); this.st.touch(); this.wake(); }
     place(p, side = 1) { const o = this.obj(); o.set(p, side); if (this.mode === 'miesto') { put(o.group, this.prod === 'banner' ? this.showP() : this.face(1)); if (this.prod === 'tricko') this.K.vesiak.quaternion.copy(Q(0, side < 0 ? Math.PI : 0)); } this.st.touch(); this.wake(); }
     async step(mode, dur = 1.25) {

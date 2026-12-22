@@ -11,7 +11,7 @@
   /* sekcia vybraného stroja je vždy prvá a po kliknutí sa postupne rozbalí */
   const sluzby = $('#sluzby'), casy = [];
   const prva = id => { const s = document.getElementById(id); if (s && sluzby && s.parentNode === sluzby && sluzby.firstElementChild !== s) sluzby.prepend(s); };
-  document.addEventListener('stroj', e => prva(e.detail));
+  document.addEventListener('stroj', e => prva(e.detail)); if (!location.hash) prva($('#domov')?.dataset.stroj);
   const rozbal = s => {
     casy.splice(0).forEach(clearTimeout); document.querySelectorAll('.blok').forEach(b => b.classList.remove('zbal', 'rozbal')); if (calm.matches) return;
     const b = [...s.querySelectorAll('.blok')]; b.forEach(x => x.classList.add('zbal'));
