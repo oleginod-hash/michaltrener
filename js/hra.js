@@ -177,10 +177,14 @@
   new ResizeObserver(() => plocha(!ready)).observe(pas); addEventListener('resize', () => plocha(true));
 
   /* ---------- štart ---------- */
-  /* farby výrobkov a strojov k farebnej nálade stránky (data-farby na <html>); A je základ */
+  /* farby výrobkov a strojov k farebnej nálade stránky (data-farby na <html>) */
   const VZHLAD = {
-    b: { lak2: '#4a5c8c', akcent: '#e2a283', latkaB: '#5a6d9e', nitB: '#a3b1d2', lem: '#5a6d9e', tien: '#3f4d6e' },
-    c: { lak2: '#3b4260', akcent: '#c4825c', latkaB: '#3b4260', nitB: '#8d93ab', lem: '#bd7a55', drevo: '#f4e4cf', tien: '#54402a' }
+    a: { lak2: '#2f3f80', akcent: '#e07a42', latkaB: '#36478a', nitB: '#7384c4', lem: '#e07a42', tien: '#5a4236' },
+    b: { lak2: '#3d56a0', akcent: '#ee945f', latkaB: '#4a66b4', nitB: '#92a8dc', lem: '#4a66b4', tien: '#3f4d6e' },
+    c: { lak2: '#2f3a6b', akcent: '#cb7142', latkaB: '#2f3a6b', nitB: '#8089b5', lem: '#c46a3c', drevo: '#f4e4cf', tien: '#54402a' },
+    d: { lak2: '#223468', akcent: '#f07f35', latkaB: '#223468', nitB: '#6478b4', lem: '#f07f35', tien: '#5a4236' },
+    e: { lak2: '#1f6067', akcent: '#ec7650', latkaB: '#1f6067', nitB: '#6fa9ad', lem: '#ec7650', tien: '#35504e' },
+    f: { lak2: '#5a3266', akcent: '#eda02e', latkaB: '#5a3266', nitB: '#a07cac', lem: '#eda02e', tien: '#573e4a' }
   };
   const start = async () => {
     SS.setLook(VZHLAD[document.documentElement.dataset.farby] || {});

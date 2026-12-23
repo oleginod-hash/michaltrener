@@ -10,15 +10,20 @@
 @font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2026}
 @font-face{font-family:Newsreader;font-weight:200 800;font-display:swap;src:url(../fonts/newsreader-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 
-/* tri farebné nálady; ktorá platí, určuje data-farby na <html> */
+/* šesť farebných nálad; ktorá platí, určuje data-farby na <html> */
 :root{
-  --pozadie:radial-gradient(90% 80% at 30% 20%,#fffdfa,#f8f1ea 60%,#f3e8de);--strana:#fdf9f5;--zavoj:#fcf8f4;--pismo:#39425f;--jemne:#5c647d;--ciara:#dfd5ca;
-  --d1:#fff;--d2:#f9e4d6;--d3:#46527c;--d3p:#fff;--akcent:#d0794a;--tien:rgba(110,78,50,.20);
-  --rez:Text,"Helvetica Neue",Arial,sans-serif;--rezv:400;--rezm:-.045em;--titul:#39425f;--d3h:#3b4569;--d4:#e3e5ec;--linka:rgba(57,66,95,.24);--linka2:rgba(57,66,95,.14);
+  --pozadie:radial-gradient(90% 80% at 30% 20%,#fffcf7,#fcefe2 60%,#f8e0cb);--strana:#fef8f1;--zavoj:#fdf3e9;--pismo:#2f3960;--jemne:#535c7c;--ciara:#e6d0bd;--d1:#fff;--d2:#fcd3b6;--d3:#36478a;--d3p:#fff;--akcent:#bd4f18;--tien:rgba(120,74,38,.24);--titul:#2c3a72;--d3h:#2b3a74;--d4:#d9def0;--linka:rgba(47,57,96,.26);--linka2:rgba(47,57,96,.15);
+  --rez:Text,"Helvetica Neue",Arial,sans-serif;--rezv:400;--rezm:-.045em;
   --okraj:clamp(18px,3.4vw,52px);--von:cubic-bezier(.2,.75,.2,1);--v:22px;--m:5px;
 }
-[data-farby=b]{--pozadie:radial-gradient(70% 70% at 75% 25%,#f8ede5,transparent),linear-gradient(#e9edf3,#dfe4ec);--strana:#f3f5f9;--zavoj:#eceff5;--pismo:#33405f;--jemne:#4e5974;--ciara:#d0d7e3;--d1:#fbfcfd;--d2:#ccd6e8;--d3:#efb692;--d3p:#3a2c2c;--akcent:#465a8e;--tien:rgba(60,76,112,.28);--rez:Hanken,Text,Arial,sans-serif;--rezv:300;--rezm:-.04em;--titul:#465a8e;--d3h:#e3a680;--d4:#faf2ee;--linka:rgba(51,64,95,.24);--linka2:rgba(51,64,95,.14)}
-[data-farby=c]{--pozadie:linear-gradient(100deg,#f4efe6,#ebe3d6);--strana:#f8f4ec;--zavoj:#f1ebe1;--pismo:#403a35;--jemne:#5f574f;--ciara:#d9cebd;--d1:#fdfbf6;--d2:#e0d1bb;--d3:#c98660;--d3p:#241812;--akcent:#3b4260;--tien:rgba(84,62,40,.30);--rez:Newsreader,Georgia,serif;--rezv:350;--rezm:-.025em;--titul:#3b4260;--d3h:#ba7850;--d4:#f7eae0;--linka:rgba(64,58,53,.24);--linka2:rgba(64,58,53,.14)}
+[data-farby=b]{--pozadie:radial-gradient(70% 70% at 75% 25%,#fde6d8,transparent),linear-gradient(#e0e8f5,#cfdaec);--strana:#eff3fa;--zavoj:#e4ebf6;--pismo:#26365f;--jemne:#445174;--ciara:#bccae2;--d1:#fbfcfe;--d2:#b4c8ec;--d3:#f5a271;--d3p:#35211c;--akcent:#34509b;--tien:rgba(44,66,116,.30);--titul:#34509b;--d3h:#ea9059;--d4:#fcebe1;--linka:rgba(38,54,95,.26);--linka2:rgba(38,54,95,.15);--rez:Hanken,Text,Arial,sans-serif;--rezv:300;--rezm:-.04em}
+[data-farby=c]{--pozadie:linear-gradient(100deg,#f7eddc,#eddcc2);--strana:#faf3e6;--zavoj:#f4e9d7;--pismo:#3d322b;--jemne:#5f5044;--ciara:#d8c09f;--d1:#fefbf4;--d2:#e6c894;--d3:#cb7142;--d3p:#1f120b;--akcent:#2f3a6b;--tien:rgba(92,60,30,.32);--titul:#2f3a6b;--d3h:#bd6334;--d4:#f9e2cf;--linka:rgba(61,50,43,.26);--linka2:rgba(61,50,43,.15);--rez:Newsreader,Georgia,serif;--rezv:350;--rezm:-.025em}
+[data-farby=d]{--pozadie:radial-gradient(90% 80% at 30% 20%,#ffffff,#fdf3e8 60%,#fbe2ca);--strana:#fffaf4;--zavoj:#fef5eb;--pismo:#22305a;--jemne:#3f4a6c;--ciara:#ead3bd;--d1:#fff;--d2:#f9ab74;--d3:#223468;--d3p:#fff;--akcent:#223468;--tien:rgba(110,70,36,.25);--titul:#223468;--d3h:#192852;--d4:#fde0c8;--linka:rgba(34,48,90,.26);--linka2:rgba(34,48,90,.15)}
+[data-farby=e]{--pozadie:radial-gradient(90% 80% at 30% 20%,#fffdf8,#f3f3ea 60%,#dfebe6);--strana:#fbf9f2;--zavoj:#f5f5ec;--pismo:#1f4248;--jemne:#36525a;--ciara:#cbd8d0;--d1:#fff;--d2:#f9b59c;--d3:#1f6067;--d3p:#fff;--akcent:#b23f1c;--tien:rgba(38,72,72,.25);--titul:#1f6067;--d3h:#174d53;--d4:#d3e6e1;--linka:rgba(31,66,72,.26);--linka2:rgba(31,66,72,.15)}
+[data-farby=f]{--pozadie:radial-gradient(90% 80% at 30% 20%,#fffcf5,#fbf0df 60%,#f3dfd6);--strana:#fef9f0;--zavoj:#fcf3e6;--pismo:#43294c;--jemne:#604a6a;--ciara:#e2cfc6;--d1:#fff;--d2:#f8c266;--d3:#5a3266;--d3p:#fff;--akcent:#a8421f;--tien:rgba(88,52,66,.25);--titul:#5a3266;--d3h:#482652;--d4:#eedbe6;--linka:rgba(67,41,76,.26);--linka2:rgba(67,41,76,.15)}
+[data-farby=d] .znacka img{content:url(../logo/farby/logo-d.svg)}
+[data-farby=e] .znacka img{content:url(../logo/farby/logo-e.svg)}
+[data-farby=f] .znacka img{content:url(../logo/farby/logo-f.svg)}
 
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}

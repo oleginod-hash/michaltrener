@@ -18,7 +18,7 @@ Fotka sa spracuje iba v prehliadači, nikam sa neposiela. Kto má v systéme vyp
 
 ## Farby
 
-Tri nálady: **A Ranné svetlo** (predvolená), **B Hmla**, **C Dielňa**. Prepína ich `data-farby` na značke `<html>` v `index.html` aj `ochrana-osobnych-udajov.html`: `a`, `b` alebo `c`. Vyskúšať sa dajú aj v adrese, napríklad `index.html?farby=b`.
+Šesť nálad: **A Ranné svetlo** (predvolená), **B Hmla**, **C Dielňa**, **D Námornícka a oranžová**, **E Petrolejová a koralová**, **F Slivková a jantárová**. D, E a F majú vlastné farby loga v `logo/farby/`. Prepína ich `data-farby` na značke `<html>` v `index.html` aj `ochrana-osobnych-udajov.html`: `a` až `f`. Vyskúšať sa dajú aj v adrese, napríklad `index.html?farby=b`.
 
 ## Čo treba doplniť pred spustením
 
